@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCM | 정보올림피아드 입문 1강 · 비트와 비트마스킹 · C++17</title>
+<style>
+:root{
+  --bg:#0b1220; --panel:#121c2e; --panel2:#17233a; --panel3:#0e1b31; --line:#24334f;
+  --ink:#e8eefc; --ink-dim:#9fb0cd; --ink-faint:#6d80a3;
+  --teal:#2dd4bf; --teal-deep:#1d9c8d; --blue:#60a5fa; --amber:#fbbf24;
+  --rose:#fb7185; --violet:#a78bfa; --green:#34d399;
+  --code:#0a1526;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  font-size:16.5px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
+  outline:3px solid var(--amber); outline-offset:3px
+}
+button:disabled{opacity:.38;cursor:not-allowed}
+.shell{max-width:1400px;margin:0 auto;padding:0 24px 70px}
+
+/* ===== HERO ===== */
+.hero{
+  background:
+    radial-gradient(900px 400px at 10% -20%, rgba(45,212,191,.20), transparent 60%),
+    radial-gradient(900px 420px at 90% -10%, rgba(96,165,250,.17), transparent 60%),
+    linear-gradient(180deg,#0d1627,#0b1220);
+  border:1px solid var(--line); border-radius:0 0 26px 26px; border-top:0;
+  padding:42px 40px 34px; margin-bottom:22px;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;
+  letter-spacing:.14em;color:var(--teal);background:rgba(45,212,191,.08);
+  border:1px solid rgba(45,212,191,.35);padding:6px 14px;border-radius:999px;
+}
+.hero h1{font-size:clamp(28px,4.2vw,44px);font-weight:900;line-height:1.22;margin:16px 0 12px;letter-spacing:-.02em}
+.hero h1 span{color:var(--teal)}
+.hero p.lede{color:var(--ink-dim);font-size:17px;max-width:760px;margin:0}
+.hero-legend{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.hero-legend span{
+  background:var(--panel2);border:1px solid var(--line);color:var(--ink-dim);
+  border-radius:10px;font-size:13.5px;font-weight:700;padding:6px 13px
+}
+
+/* ===== UTILITY BAR ===== */
+.utility{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 20px;flex-wrap:wrap}
+.progress-wrap{flex:1;min-width:200px;max-width:430px}
+.progress-text{font-weight:800;font-size:13px;margin-bottom:6px;color:var(--ink-dim);letter-spacing:.02em}
+.progress{height:8px;border-radius:50px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--teal-deep),var(--teal));width:0;transition:width .3s}
+
+/* ===== LAYOUT ===== */
+.layout{display:grid;grid-template-columns:262px minmax(0,1fr);gap:22px;align-items:start}
+.sidebar{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px;position:sticky;top:16px
+}
+.sidebar h2{font-size:13px;letter-spacing:.12em;color:var(--teal);margin:4px 8px 12px;font-weight:800}
+.nav-btn{
+  width:100%;border:1px solid transparent;background:transparent;text-align:left;
+  border-radius:11px;margin:3px 0;padding:11px 11px;color:var(--ink-dim);
+  display:flex;gap:11px;align-items:flex-start;line-height:1.45;transition:.14s
+}
+.nav-btn:hover{background:var(--panel2);color:var(--ink)}
+.nav-btn.active{background:var(--teal);color:#06211e;border-color:var(--teal)}
+.nav-index{font-size:13px;font-weight:900;min-width:22px;opacity:.75}
+.nav-btn.active .nav-index{opacity:1}
+.nav-label{font-size:15px;font-weight:800;flex:1;color:inherit}
+.nav-label small{display:block;font-size:12px;font-weight:600;opacity:.75;margin-top:1px}
+.nav-check{font-size:14px;font-weight:900;color:var(--teal)}
+.nav-btn.active .nav-check{color:#06211e}
+.sidebar-note{border-top:1px solid var(--line);margin:12px 4px 0;padding:12px 6px 2px;font-size:12.5px;color:var(--ink-faint);line-height:1.6}
+.main{min-width:0}
+
+/* ===== LESSON ===== */
+.lesson{
+  display:none;background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:30px 34px
+}
+.lesson.active{display:block;animation:fade .24s ease}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.meta{color:var(--teal);font-size:12.5px;font-weight:800;letter-spacing:.1em}
+.lesson h2{font-size:clamp(25px,3vw,34px);font-weight:900;line-height:1.26;margin:6px 0 10px;letter-spacing:-.015em}
+.lead{color:var(--ink-dim);font-size:17px;margin:0 0 22px}
+.lesson h3{font-size:21px;font-weight:800;margin:32px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}
+.lesson h4{font-size:16px;font-weight:800;margin:18px 0 8px}
+.lesson p{margin:10px 0}
+.small{font-size:13px;color:var(--ink-dim)}
+
+.goals{background:var(--panel2);border-left:4px solid var(--teal);border-radius:11px;padding:14px 18px;margin:16px 0}
+.goals b{color:var(--teal);font-size:13px;letter-spacing:.06em}
+.goals ul{margin:7px 0 0;padding-left:21px;color:var(--ink-dim)}
+.goals li{margin:4px 0}
+
+.callout{
+  padding:14px 18px;border-radius:11px;background:rgba(251,191,36,.07);
+  border-left:4px solid var(--amber);margin:16px 0;color:var(--ink-dim)
+}
+.callout b{color:var(--amber)}
+.callout.good{background:rgba(45,212,191,.07);border-left-color:var(--teal)}
+.callout.good b{color:var(--teal)}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.tile strong{color:var(--teal);display:block;font-size:17px;font-weight:800;margin-bottom:3px}
+.tile p{margin:4px 0 0;font-size:14.5px;color:var(--ink-dim)}
+
+/* ===== CODE ===== */
+.mono,code,pre,.bit,.bit-static,.weight,.idx{font-family:ui-monospace,SFMono-Regular,Consolas,"D2Coding",Menlo,monospace}
+code{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#7dd3fc;font-weight:700;font-size:.92em;overflow-wrap:anywhere}
+.codebar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--panel3);border:1px solid var(--line);border-bottom:0;
+  border-radius:13px 13px 0 0;padding:9px 15px;margin:16px 0 0;
+  font-size:13px;font-weight:700;color:var(--ink-faint)
+}
+.codebar .btn{min-height:30px;padding:3px 11px;font-size:12.5px}
+pre{
+  background:var(--code);border:1px solid var(--line);border-radius:0 0 13px 13px;
+  padding:17px 19px;margin:0 0 16px;font-size:14px;line-height:1.72;
+  color:#d7e3f7;overflow:auto;tab-size:4;white-space:pre
+}
+pre.solo{border-radius:13px;margin:12px 0 16px}
+pre .kw{color:#7dd3fc;font-weight:700}
+pre .str{color:#fcd34d}
+pre .cmt{color:#5c7399;font-style:italic}
+pre .num{color:#f9a8d4}
+pre .fn{color:var(--teal)}
+
+/* ===== LAB ===== */
+.lab{
+  background:linear-gradient(180deg,rgba(45,212,191,.05),rgba(45,212,191,0)),var(--panel2);
+  border:1px solid #2a4560;border-radius:16px;padding:20px 22px;margin:20px 0
+}
+.lab-label{
+  display:inline-block;background:rgba(45,212,191,.14);color:var(--teal);
+  border:1px solid rgba(45,212,191,.4);font-size:11.5px;font-weight:800;
+  letter-spacing:.1em;padding:3px 10px;border-radius:6px;margin-bottom:9px
+}
+.lab h3{margin:0 0 6px;font-size:20px;border:0;padding:0}
+.lab h4{margin:14px 0 6px;font-size:14px;color:var(--ink-dim)}
+.lab p{margin:5px 0 13px;color:var(--ink-dim);font-size:14.5px}
+
+/* ===== CONTROLS ===== */
+.btn{
+  border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink-dim);
+  padding:8px 14px;font-weight:700;min-height:40px;font-size:14px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.14s
+}
+.btn:hover{background:var(--panel3);color:var(--ink);border-color:#36507d}
+.btn.primary{background:var(--teal);color:#06211e;border-color:var(--teal);font-weight:800}
+.btn.primary:hover{filter:brightness(1.12);background:var(--teal);color:#06211e}
+.btn.selected{background:rgba(45,212,191,.17);border-color:var(--teal);color:var(--teal)}
+.btn.danger{color:var(--rose)}
+.btn.danger:hover{border-color:var(--rose)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.switcher{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.field{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.field label{font-weight:800;font-size:13px;color:var(--ink-dim);white-space:nowrap}
+@media(max-width:760px){.field label{white-space:normal}}
+.field input[type=number]{
+  width:92px;padding:8px 11px;background:var(--code);border:1px solid var(--line);
+  border-radius:9px;color:var(--ink);font-size:14px
+}
+.field input[type=number]:focus{border-color:var(--teal)}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;height:6px;border-radius:99px;
+  background:var(--line);width:min(200px,100%);min-width:84px
+}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--teal);border:3px solid var(--bg);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--teal);border:3px solid var(--bg);cursor:pointer}
+.field strong{flex:0 0 auto;white-space:nowrap;
+  font-family:ui-monospace,Consolas,monospace;background:var(--code);border:1px solid var(--line);
+  color:var(--teal);padding:4px 11px;border-radius:8px;font-size:14px
+}
+
+/* ===== BIT BOARD ===== */
+.bitboard{width:100%;max-width:760px;margin:16px auto}
+.bithead,.bitrow{display:grid;grid-template-columns:72px repeat(8,minmax(0,1fr)) 70px;gap:5px;align-items:center;margin:6px 0}
+.bithead{font-size:11px;font-weight:700;text-align:center;color:var(--ink-faint);line-height:1.4}
+.bithead b{color:var(--ink-dim);font-size:12px}
+.weight{font-size:10.5px;color:var(--ink-faint)}
+.rowlabel{font-size:13px;font-weight:800;line-height:1.3;color:var(--ink-dim);overflow-wrap:anywhere}
+.bit,.bit-static{
+  height:48px;min-width:0;border-radius:9px;border:2px solid #2b3f5e;background:var(--code);
+  display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:900;
+  color:#52709b;line-height:1;padding:0;transition:.12s
+}
+.bit.on,.bit-static.on{background:var(--teal);border-color:var(--teal);color:#06211e}
+.bit:hover{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.18)}
+.bit-static.hot,.bit.hot{outline:3px solid var(--amber);outline-offset:2px}
+.bit-static.changed,.bit.changed{border-color:var(--green);border-width:3px}
+.bit-static.lost,.bit.lost{outline:3px dashed var(--rose);outline-offset:2px}
+.decimal{font-size:18px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;color:var(--teal)}
+
+.valuepanel{
+  display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  border:1px solid var(--line);border-radius:12px;background:var(--code);padding:15px 17px;margin:12px 0
+}
+.valuepanel strong{font-size:24px;color:var(--teal);font-weight:900}
+.valuepanel .mono{font-size:15px;font-weight:700;overflow-wrap:anywhere;color:var(--ink)}
+.equation{font-size:18px;font-weight:800;color:var(--teal);overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace}
+.status{min-height:1.4em;font-weight:700;color:var(--green);font-size:13.5px}
+
+/* ===== TABLE ===== */
+.table-scroll{overflow:auto;max-width:100%;border-radius:12px;border:1px solid var(--line);margin:14px 0}
+table{width:100%;border-collapse:collapse;background:var(--code)}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-size:14.5px}
+thead th{background:var(--panel3);color:var(--ink-dim);font-weight:800;font-size:13px;letter-spacing:.03em}
+tbody tr:last-child td{border-bottom:0}
+td b{color:var(--ink)}
+.truth td,.truth th{text-align:center;white-space:nowrap}
+.truth .focus{background:rgba(45,212,191,.13);color:var(--teal);font-weight:900}
+
+/* ===== LAMPS ===== */
+.lamp{display:flex;flex-wrap:wrap;gap:11px;justify-content:center;margin:16px 0}
+.lamp button{
+  display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--code);
+  border:2px solid var(--line);border-radius:13px;width:74px;padding:10px 5px;color:var(--ink-dim)
+}
+.lamp button.on{background:rgba(45,212,191,.10);border-color:var(--teal);color:var(--teal)}
+.lamp .bulb{width:34px;height:34px;border-radius:50%;background:#2b3f5e;transition:.18s}
+.lamp button.on .bulb{background:var(--amber);box-shadow:0 0 18px rgba(251,191,36,.6)}
+.lamp b{font-size:17px}
+
+/* ===== CHIPS ===== */
+.countline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.chip{
+  display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:42px;
+  padding:0 11px;border-radius:10px;background:var(--code);border:1px solid var(--line);
+  font-weight:800;color:var(--ink-dim);font-family:ui-monospace,Consolas,monospace
+}
+.chip.done{background:rgba(96,165,250,.14);color:var(--blue);border-color:rgba(96,165,250,.45)}
+.chip.done.pair{background:rgba(45,212,191,.14);color:var(--teal);border-color:rgba(45,212,191,.5)}
+.chip.next{outline:3px solid var(--amber);outline-offset:2px}
+.set-buttons{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.set-buttons .btn{min-width:72px;min-height:38px;padding:5px 11px;font-size:13.5px}
+
+/* ===== PRACTICE ===== */
+.practice{background:var(--panel2);border:1px solid #2a4560;border-radius:13px;padding:16px 19px;margin:20px 0}
+.practice h4{margin:0 0 8px;color:var(--blue);font-size:15px}
+.practice p{margin:7px 0}
+.practice details{margin-top:11px;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.3);border-radius:10px;padding:11px 14px}
+.practice summary{cursor:pointer;font-weight:800;color:var(--teal);font-size:14px}
+.practice details p{margin:8px 0;color:var(--ink-dim);font-size:14.5px}
+.practice details pre{margin:10px 0}
+.steps{padding-left:22px;color:var(--ink-dim)}
+.steps li{margin:6px 0}
+
+/* ===== QUIZ ===== */
+.quizitem{border:1px solid var(--line);border-radius:13px;padding:17px 19px;margin:13px 0;background:var(--panel2)}
+.quizitem h4{margin:0 0 11px;font-size:16px;color:var(--ink);line-height:1.5}
+.option{
+  display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:10px;
+  padding:10px 13px;margin:7px 0;cursor:pointer;line-height:1.5;background:var(--code);
+  font-size:14.5px;color:var(--ink-dim);transition:.13s
+}
+.option:hover{border-color:#36507d;color:var(--ink)}
+.option:has(input:checked){background:rgba(96,165,250,.12);border-color:var(--blue);color:var(--ink)}
+.option input{width:18px;height:18px;accent-color:var(--teal);flex-shrink:0}
+.option.correct{border:2px solid var(--teal);background:rgba(45,212,191,.13);color:var(--teal);font-weight:700}
+.option.incorrect{border:2px solid var(--rose);background:rgba(251,113,133,.11);color:var(--rose)}
+.feedback{display:none;margin:11px 0 0;padding:11px 14px;border-radius:9px;font-size:14px}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(45,212,191,.10);border-left:3px solid var(--teal);color:var(--ink-dim)}
+.feedback.no{background:rgba(251,113,133,.10);border-left:3px solid var(--rose);color:var(--ink-dim)}
+.card{border:1px solid var(--line);border-radius:13px;padding:17px 19px;margin:16px 0;background:var(--panel2)}
+.score{color:var(--teal);font-size:23px;font-weight:900}
+
+/* ===== FOOTER ===== */
+.footer-nav{border-top:1px solid var(--line);margin-top:28px;padding-top:17px;display:flex;gap:9px;flex-wrap:wrap;justify-content:space-between}
+.footer-nav .right{display:flex;gap:8px;flex-wrap:wrap}
+.sitefoot{border-top:1px solid var(--line);margin-top:34px;padding:26px 4px 0;text-align:center}
+.brand{font-weight:900;font-size:16px;letter-spacing:-.01em;color:var(--ink)}
+.brand span{color:var(--teal)}
+.copyright{
+  max-width:780px;margin:14px auto 0;padding:14px 17px;border:1px solid var(--line);
+  border-radius:11px;background:var(--panel);font-size:13px;color:var(--ink-dim);
+  line-height:1.8;text-align:left
+}
+.copyright b{color:var(--amber)}
+.print-only{display:none}
+.nojs{padding:18px;background:rgba(251,191,36,.1);border:1px solid var(--amber);border-radius:12px;margin:16px 0}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1040px){
+  .shell{padding:0 16px 50px}.hero{padding:32px 24px 26px}
+  .layout{grid-template-columns:200px minmax(0,1fr);gap:15px}
+  .sidebar{padding:10px}.lesson{padding:24px 20px}
+  .nav-label{font-size:14px}.grid3{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  body{font-size:16px}.shell{padding:0 12px 40px}
+  .hero{border-radius:0 0 18px 18px;padding:26px 18px 22px}
+  .hero p.lede{font-size:15.5px}
+  .layout{display:block}
+  .sidebar{position:static;margin:0 0 14px;padding:11px}
+  .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .nav-btn{margin:0;padding:9px 7px;border:1px solid var(--line);gap:7px}
+  .nav-label{font-size:12.5px}.nav-label small{font-size:11px}
+  .nav-index{font-size:12px;min-width:16px}
+  .sidebar-note{display:none}
+  .lesson{padding:19px 14px;border-radius:14px}
+  .grid2{grid-template-columns:1fr}
+  .lab{padding:15px 12px}
+  .bithead,.bitrow{grid-template-columns:42px repeat(8,minmax(0,1fr)) 40px;gap:3px}
+  .bit,.bit-static{height:40px;border-radius:6px;font-size:18px;border-width:2px}
+  .rowlabel{font-size:10.5px}.decimal{font-size:15px}
+  .weight{font-size:9px}.bithead{font-size:10px}
+  .valuepanel strong{font-size:20px}.equation{font-size:15.5px}
+  pre{font-size:12.5px;padding:13px}
+  th,td{padding:8px 10px;font-size:13.5px}
+  .lamp button{width:64px}
+}
+
+/* ===== PRINT ===== */
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;color:#000;font-size:10.5pt;line-height:1.55}
+  .shell{max-width:none;padding:0}
+  .hero{background:#fff!important;color:#000;border:2px solid #000;border-radius:0;padding:14px;margin:0 0 10px}
+  .eyebrow{color:#000;background:#fff;border-color:#888}
+  .hero h1{font-size:22pt;color:#000}.hero h1 span{color:#000}
+  .hero p.lede{font-size:11pt;color:#222}
+  .hero-legend span{background:#fff;border-color:#888;color:#000}
+  .utility,.sidebar,.footer-nav,.codebar .btn,.toolbar,.switcher,.set-buttons,.lab .status,#quizControls,.screen-only,.nojs{display:none!important}
+  .layout{display:block}
+  .lesson{display:block!important;border:0;padding:0;margin:14px 0;break-before:page;background:#fff}
+  .lesson:first-child{break-before:auto}
+  .lesson h2{font-size:18pt;color:#000}
+  .lesson h3{font-size:14pt;color:#000;border-left:4px solid #000}
+  .lead,.small,.goals ul,.callout,.tile p,.practice details p,.rowlabel{color:#222}
+  .meta,.lab-label,.tile strong,.practice h4,.valuepanel strong,.equation,.decimal,.score,.goals b,.callout b{color:#000}
+  .lab,.card,.tile,.callout,.goals,.practice,.quizitem,.valuepanel{break-inside:avoid;background:#fff!important;border:1px solid #888;color:#000}
+  .lab-label{background:#fff;border:1px solid #777}
+  .grid2,.grid3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bit,.bit-static{height:30px;color:#000;border:1px solid #666;background:#fff;font-size:14pt}
+  .bit.on,.bit-static.on{background:#ccc!important;color:#000;border-color:#000}
+  .bithead,.bitrow{grid-template-columns:56px repeat(8,minmax(0,1fr)) 48px}
+  .bithead,.weight{color:#333}
+  pre{font-size:8.5pt;background:#f5f5f5;color:#000;border:1px solid #777;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid;border-radius:6px}
+  pre .kw,pre .fn{color:#0b4a8a}pre .str{color:#8a5a00}pre .cmt{color:#555}pre .num{color:#8a1560}
+  code{background:#eee;color:#000;border-color:#aaa}
+  .codebar{background:#fff;color:#000;border-color:#888;border-bottom:0}
+  table{background:#fff}thead th{background:#eee;color:#000}
+  th,td{border-color:#999;color:#000}
+  .table-scroll{overflow:visible;border-color:#999}
+  .option{background:#fff;border-color:#999;color:#000;padding:4px 10px}
+  .chip{background:#fff;border-color:#999;color:#000}
+  .print-only{display:block;font-size:9.5pt;color:#333}
+  .sitefoot{break-inside:avoid}
+  .brand,.brand span{color:#000}
+  .copyright{background:#fff;border-color:#888;color:#222}
+  .copyright b{color:#000}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<header class="hero">
+  <div class="eyebrow">◆ 정보올림피아드 입문 · LESSON 01</div>
+  <h1>비트에서 <span>비트마스킹</span>까지</h1>
+  <p class="lede">컴퓨터가 0과 1로 정보를 표현하는 원리를 이해하고, C++의 비트 연산으로 집합과 상태를 다루는 첫걸음을 배웁니다.</p>
+  <div class="hero-legend"><span>총 120분</span><span>입문 초·중등</span><span>C++17</span><span>클릭 실습 8종</span><span>확인 문제 10문항</span></div>
+</header>
+
+<div class="utility">
+  <div class="progress-wrap">
+    <div id="progressText" class="progress-text">학습 완료 0 / 7단계</div>
+    <div class="progress"><div id="progressBar"></div></div>
+  </div>
+  <div class="toolbar" style="margin:0">
+    <button class="btn" id="printBtn">교재 인쇄 / PDF</button>
+    <button class="btn danger" id="resetCourse">학습 기록 초기화</button>
+  </div>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <h2>120분 수업 순서</h2>
+  <nav class="nav" aria-label="강의 목차" id="nav"></nav>
+  <p class="sidebar-note">각 단원에서 직접 조작하고 미니 문제를 풀어 보세요. 완료 버튼으로 진도를 기록할 수 있습니다.</p>
+</aside>
+
+<main class="main" id="main">
+
+<section class="lesson active" data-title="비트의 시작" data-time="00–10분">
+<div class="meta">01 · 00–10분 · 10분</div>
+<h2>비트란 무엇일까?</h2>
+<p class="lead">컴퓨터의 가장 작은 정보 단위인 비트(bit)는 0 또는 1 중 하나의 값을 가집니다.</p>
+<div class="goals"><b>학습 목표</b><ul><li>비트, 바이트, 이진수의 관계를 설명한다.</li><li>비트가 여러 개 모이면 더 많은 상태를 표현할 수 있음을 실험한다.</li></ul></div>
+<div class="grid2">
+  <div class="tile"><strong>0 — 꺼짐 / 거짓</strong><p>전등이 꺼졌거나, 어떤 조건이 만족되지 않은 상태로 생각할 수 있습니다.</p></div>
+  <div class="tile"><strong>1 — 켜짐 / 참</strong><p>전등이 켜졌거나, 어떤 조건이 만족된 상태로 생각할 수 있습니다.</p></div>
+</div>
+<div class="lab">
+  <div class="lab-label">직접 해 보기</div>
+  <h3>4개의 전등으로 상태 표현하기</h3>
+  <p>전등을 눌러 켜거나 끄세요. 오른쪽 끝부터 각각 1, 2, 4, 8의 값을 갖습니다.</p>
+  <div class="lamp" id="lamps"></div>
+  <div class="valuepanel">
+    <div><span class="small">현재 4비트</span><br><strong id="lampBinary" class="mono">0000</strong></div>
+    <div><span class="small">10진수 값</span><br><strong id="lampValue">0</strong></div>
+  </div>
+  <div class="equation" id="lampEquation"></div>
+  <div class="toolbar"><button class="btn" id="lampsOff">모두 끄기</button><button class="btn" id="lampsOn">모두 켜기</button><button class="btn" id="lampsRandom">무작위 상태</button></div>
+</div>
+<h3>비트가 많아지면?</h3>
+<p>각 비트마다 2가지 선택이 있으므로, 비트가 n개라면 가능한 상태는 2<sup>n</sup>개입니다. 0부터 숫자로 나타낸다면 가장 큰 값은 2<sup>n</sup> − 1입니다.</p>
+<div class="table-scroll"><table><thead><tr><th>비트 수</th><th>상태 개수</th><th>부호 없는 값의 범위</th></tr></thead><tbody><tr><td>1비트</td><td>2</td><td>0~1</td></tr><tr><td>2비트</td><td>4</td><td>0~3</td></tr><tr><td>4비트</td><td>16</td><td>0~15</td></tr><tr><td>8비트 (1바이트)</td><td>256</td><td>0~255</td></tr></tbody></table></div>
+<div class="callout"><b>수업에서 사용하는 기준:</b> 그림에서는 이해하기 쉽게 8비트를 사용합니다. C++ 예제에서는 음수와 부호 비트의 혼동을 피하기 위해 부호 없는 정수인 <code>unsigned int</code>를 주로 사용합니다. C++의 바이트는 최소 8비트이며, 일반적인 정보올림피아드 환경에서는 8비트입니다.</div>
+<div class="practice"><h4>미니 문제 1</h4><p>전등이 5개라면 가능한 상태는 몇 개일까요? 모두 꺼진 상태도 포함합니다.</p><details><summary>풀이 확인</summary><p>2 × 2 × 2 × 2 × 2 = 32개입니다. 5비트 값의 범위는 0~31입니다.</p></details></div>
+</section>
+
+<section class="lesson" data-title="이진수와 자리값" data-time="10–25분">
+<div class="meta">02 · 10–25분 · 15분</div>
+<h2>이진수의 자리값 이해하기</h2>
+<p class="lead">십진수가 10의 거듭제곱을 사용한다면, 이진수는 2의 거듭제곱을 사용합니다.</p>
+<div class="goals"><b>학습 목표</b><ul><li>LSB(오른쪽 끝, 0번 비트)부터 자리 번호를 읽는다.</li><li>이진수를 십진수로, 십진수를 이진수로 바꾼다.</li></ul></div>
+<div class="lab">
+  <div class="lab-label">직접 해 보기</div>
+  <h3>8비트 이진수 변환기</h3>
+  <p>각 비트를 클릭하거나 십진수를 입력하세요. 켜진 비트의 자리값만 더하면 됩니다.</p>
+  <div id="convBoard" class="bitboard"></div>
+  <div class="valuepanel">
+    <div><span class="small">자리값의 합</span><br><div class="mono" id="convEq"></div></div>
+    <div class="field"><label for="convNum">십진수</label><input id="convNum" type="number" min="0" max="255" value="45" inputmode="numeric"></div>
+  </div>
+  <div id="convWarning" class="status" role="status"></div>
+  <div class="toolbar"><button class="btn" data-conv="13">13 만들기</button><button class="btn" data-conv="85">85 만들기</button><button class="btn" data-conv="128">128 만들기</button><button class="btn" data-conv="255">최댓값</button></div>
+</div>
+<h3>1. 이진수 → 십진수</h3><p><code>00101101</code>의 1인 자리만 찾아 더합니다.</p>
+<div class="equation" style="margin:12px 0">32 + 8 + 4 + 1 = 45</div>
+<h3>2. 십진수 → 이진수</h3><p>45를 2로 반복해서 나누고, 나머지를 <b>아래에서 위로</b> 읽습니다.</p>
+<div class="table-scroll"><table><thead><tr><th>나눌 수</th><th>몫</th><th>나머지</th></tr></thead><tbody><tr><td>45 ÷ 2</td><td>22</td><td>1 (0번)</td></tr><tr><td>22 ÷ 2</td><td>11</td><td>0</td></tr><tr><td>11 ÷ 2</td><td>5</td><td>1</td></tr><tr><td>5 ÷ 2</td><td>2</td><td>1</td></tr><tr><td>2 ÷ 2</td><td>1</td><td>0</td></tr><tr><td>1 ÷ 2</td><td>0</td><td>1 (5번)</td></tr></tbody></table></div>
+<div class="callout good"><b>읽는 순서:</b> 1 0 1 1 0 1 → 101101 → 8비트 표기로 00101101. 앞의 0은 값에 영향을 주지 않습니다.</div>
+<h3>C++로 8비트 출력하기</h3><p>아래 코드는 7번 비트부터 0번 비트까지 오른쪽으로 옮겨 마지막 비트만 읽습니다. 아직 낯선 연산자는 다음 단원에서 자세히 배웁니다.</p>
+<div class="codebar"><span>예제 1 · 완전한 C++ 코드</span><button class="btn copy" data-code="codeBinary">복사</button></div>
+<pre id="codeBinary">#include &lt;iostream&gt;
+
+int main() {
+    unsigned int x = 45;
+    for (int i = 7; i &gt;= 0; i--) {
+        std::cout &lt;&lt; ((x &gt;&gt; i) &amp; 1u);
+    }
+    std::cout &lt;&lt; '\n';
+    return 0;
+}</pre>
+<p><b>출력:</b> <code>00101101</code></p>
+<div class="callout good"><b>C++ 입출력과 비트 시프트 구별하기:</b> <code>std::cout &lt;&lt; 값</code>은 화면에 출력하고, <code>std::cin &gt;&gt; 변수</code>는 키보드 입력을 받습니다. 정수끼리 사용하는 <code>x &lt;&lt; k</code>, <code>x &gt;&gt; k</code>는 비트를 이동합니다. 비트 연산 결과를 출력할 때 <code>std::cout &lt;&lt; ((x &gt;&gt; i) &amp; 1u)</code>처럼 괄호로 계산 부분을 분리하세요.</div>
+<div class="practice"><h4>미니 문제 2</h4><p>이진수 00010110의 십진수 값은? 그리고 십진수 19를 8비트로 표현해 보세요.</p><details><summary>풀이 확인</summary><p>00010110 = 16 + 4 + 2 = 22. 19 = 16 + 2 + 1이므로 00010011입니다.</p></details></div>
+</section>
+
+<section class="lesson" data-title="비트 연산 4종" data-time="25–45분">
+<div class="meta">03 · 25–45분 · 20분</div>
+<h2>AND, OR, XOR, NOT</h2>
+<p class="lead">비트 연산은 두 수의 같은 자리 비트를 하나씩 비교하여 결과를 만듭니다.</p>
+<div class="goals"><b>학습 목표</b><ul><li>AND(&amp;), OR(|), XOR(^), NOT(~)의 작동 조건을 말한다.</li><li>이진수로 바꿔 연산 결과를 직접 계산한다.</li></ul></div>
+<div class="grid2">
+  <div class="tile"><strong>AND &amp; — 모두 1</strong><p>두 비트가 모두 1일 때만 1. 특정 비트를 검사하거나 남길 때 사용합니다.</p></div>
+  <div class="tile"><strong>OR | — 하나라도 1</strong><p>둘 중 하나 이상 1이면 1. 특정 비트를 켜는 데 사용합니다.</p></div>
+  <div class="tile"><strong>XOR ^ — 서로 다름</strong><p>서로 다른 경우에만 1. 비트를 뒤집거나 같은 값의 짝을 상쇄합니다.</p></div>
+  <div class="tile"><strong>NOT ~ — 반전</strong><p>0은 1로, 1은 0으로 바꿉니다. 피연산자 하나만 사용합니다.</p></div>
+</div>
+<div class="table-scroll"><table class="truth"><thead><tr><th>A</th><th>B</th><th>A &amp; B</th><th>A | B</th><th>A ^ B</th><th>~A (1비트)</th></tr></thead><tbody id="truthRows"><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr></tbody></table></div>
+<div class="lab">
+  <div class="lab-label">직접 해 보기</div>
+  <h3>비트 연산 실험실</h3>
+  <p>A, B의 비트를 클릭한 뒤 연산자를 바꾸세요. '한 자리씩'을 누르면 같은 자리끼리 비교하는 과정이 강조됩니다.</p>
+  <div class="switcher" id="opButtons"><button class="btn" data-op="and">AND &amp;</button><button class="btn" data-op="or">OR |</button><button class="btn" data-op="xor">XOR ^</button><button class="btn" data-op="not">NOT ~</button></div>
+  <div class="toolbar"><div class="field"><label for="opA">A</label><input type="number" id="opA" min="0" max="255" value="13"></div><div class="field"><label for="opB">B</label><input type="number" id="opB" min="0" max="255" value="10"></div><button class="btn" id="opPreset">13, 10 예제</button><button class="btn" id="opStep">한 자리씩 강조</button><button class="btn" id="opClear">강조 해제</button></div>
+  <div id="opBoard" class="bitboard"></div>
+  <div class="valuepanel"><div class="equation" id="opEq"></div><span class="small" id="opExplanation"></span></div>
+  <div id="opStepText" class="status" role="status"></div>
+</div>
+<div class="callout"><b>주의:</b> 비트 연산자 <code>&amp;</code>, <code>|</code>와 논리 연산자 <code>&amp;&amp;</code>, <code>||</code>는 다릅니다. 예를 들어 <code>2 &amp; 4</code>는 0이지만 <code>2 &amp;&amp; 4</code>는 1입니다. <code>^</code>는 거듭제곱이 아니라 XOR입니다.</div>
+<div class="callout"><b>NOT의 범위:</b> 화면은 8비트만 보여 주므로 <code>(~A) &amp; 255u</code>를 표시합니다. 실제 C++의 <code>~A</code>는 해당 정수형의 모든 비트를 반전합니다.</div>
+<div class="codebar"><span>예제 2 · 비트 연산</span><button class="btn copy" data-code="codeOps">복사</button></div>
+<pre id="codeOps">#include &lt;iostream&gt;
+
+int main() {
+    unsigned int a = 13, b = 10;
+    std::cout &lt;&lt; "AND = " &lt;&lt; (a &amp; b) &lt;&lt; '\n';
+    std::cout &lt;&lt; "OR  = " &lt;&lt; (a | b) &lt;&lt; '\n';
+    std::cout &lt;&lt; "XOR = " &lt;&lt; (a ^ b) &lt;&lt; '\n';
+    std::cout &lt;&lt; "NOT(8bit) = "
+              &lt;&lt; ((~a) &amp; 255u) &lt;&lt; '\n';
+    return 0;
+}</pre>
+<p><b>출력:</b> AND = 8, OR = 15, XOR = 7, NOT(8bit) = 242.</p>
+<div class="practice"><h4>미니 문제 3</h4><p>6(0110)과 3(0011)의 AND, OR, XOR 결과를 이진수와 십진수로 구하세요.</p><details><summary>풀이 확인</summary><p>AND = 0010(2), OR = 0111(7), XOR = 0101(5). 같은 자리끼리 비교합니다.</p></details></div>
+</section>
+
+<section class="lesson" data-title="시프트 연산" data-time="45–60분">
+<div class="meta">04 · 45–60분 · 15분</div>
+<h2>시프트 — 비트를 밀어 보자</h2>
+<p class="lead">왼쪽으로 이동하면 자리값이 커지고, 오른쪽으로 이동하면 자리값이 작아집니다.</p>
+<div class="goals"><b>학습 목표</b><ul><li><code>&lt;&lt;</code>와 <code>&gt;&gt;</code>의 동작을 그림으로 확인한다.</li><li><code>1u &lt;&lt; k</code>를 이용해 원하는 비트 하나만 켠다.</li></ul></div>
+<div class="lab">
+  <div class="lab-label">직접 해 보기</div>
+  <h3>시프트 이동판</h3>
+  <p>원본 비트를 수정하고 이동 방향과 이동 칸 수를 바꿔 보세요. 8비트 화면 바깥으로 나간 비트에는 붉은 점선이 표시됩니다.</p>
+  <div class="toolbar"><div class="field"><label for="shiftNum">원본</label><input id="shiftNum" type="number" min="0" max="255" value="13"></div><button class="btn" data-dir="left">왼쪽 &lt;&lt;</button><button class="btn" data-dir="right">오른쪽 &gt;&gt;</button><div class="field"><label for="shiftK">이동 수</label><input type="range" id="shiftK" min="0" max="7" value="1"><strong id="shiftKtext">1</strong></div><button class="btn" id="shiftNext">1칸 더</button></div>
+  <div id="shiftBoard" class="bitboard"></div>
+  <div class="valuepanel"><div class="equation" id="shiftEq"></div><span class="small" id="shiftInfo"></span></div>
+  <div class="toolbar"><button class="btn" id="shiftPreset">13 예제</button><button class="btn" id="shiftMask">1u로 마스크 만들기</button><button class="btn" id="shiftOverflow">200에서 넘침 확인</button></div>
+</div>
+<h3>1. 왼쪽 시프트</h3><p>13 = 00001101. 한 칸 왼쪽으로 옮기면 오른쪽에 0이 들어가고, 00011010이 됩니다. 표현 범위를 넘지 않는다면 <code>x &lt;&lt; k</code>는 x × 2<sup>k</sup>와 같은 값입니다.</p>
+<h3>2. 오른쪽 시프트</h3><p>13을 오른쪽으로 한 칸 옮기면 00000110 = 6이 됩니다. 부호 없는 정수라면 <code>x &gt;&gt; k</code>는 x를 2<sup>k</sup>로 나눈 몫입니다.</p>
+<h3>3. 원하는 자리 하나만 1로 만들기</h3>
+<div class="table-scroll"><table><thead><tr><th>C++ 표현</th><th>8비트</th><th>십진수</th></tr></thead><tbody><tr><td><code>1u &lt;&lt; 0</code></td><td class="mono">00000001</td><td>1</td></tr><tr><td><code>1u &lt;&lt; 1</code></td><td class="mono">00000010</td><td>2</td></tr><tr><td><code>1u &lt;&lt; 2</code></td><td class="mono">00000100</td><td>4</td></tr><tr><td><code>1u &lt;&lt; 5</code></td><td class="mono">00100000</td><td>32</td></tr></tbody></table></div>
+<div class="callout"><b>C++ 시프트 주의:</b> <code>1u &lt;&lt; k</code>에서 k는 0 이상이며 <code>unsigned int</code>의 비트 수보다 작아야 합니다. 음수나 형의 비트 수 이상의 이동은 피하세요. 이 자료의 k는 0~7입니다. 왼쪽 시프트 화면은 8비트로 잘라서 표시하므로 실제 <code>unsigned int</code> 연산 결과와 다를 수 있습니다.</div>
+<div class="practice"><h4>미니 문제 4</h4><p>9 &lt;&lt; 2, 19 &gt;&gt; 2, 1u &lt;&lt; 6의 값은?</p><details><summary>풀이 확인</summary><p>9 × 4 = 36, 19 ÷ 4의 몫 = 4, 2<sup>6</sup> = 64입니다.</p></details></div>
+</section>
+
+<section class="lesson" data-title="비트마스킹 핵심" data-time="60–90분">
+<div class="meta">05 · 60–90분 · 30분</div>
+<h2>마스크로 원하는 비트 조작하기</h2>
+<p class="lead">비트마스킹은 비트의 패턴을 이용하여 여러 상태를 하나의 정수로 표현하고 원하는 자리만 검사하거나 변경하는 기법입니다.</p>
+<div class="goals"><b>학습 목표</b><ul><li>마스크를 만들어 k번 비트를 검사·켜기·끄기·반전한다.</li><li>네 가지 기본 C++ 표현을 이해하고 적용한다.</li></ul></div>
+<div class="lab">
+  <div class="lab-label">직접 해 보기</div>
+  <h3>비트마스킹 조작판</h3>
+  <p>현재 정수 x를 만들고 조작할 비트 번호 k를 고르세요. 버튼을 눌러 연산 결과를 확인한 뒤 '결과를 x에 적용'하면 연속적인 변경도 실험할 수 있습니다.</p>
+  <div class="toolbar"><div class="field"><label for="maskNum">x</label><input type="number" id="maskNum" min="0" max="255" value="45"></div><div class="field"><label for="maskK">k번 비트</label><input type="range" min="0" max="7" value="2" id="maskK"><strong id="maskKText">2</strong></div><button class="btn" id="maskPreset">45 예제</button></div>
+  <div class="switcher" id="maskButtons"><button class="btn" data-mask="check">검사 &amp;</button><button class="btn" data-mask="set">켜기 |</button><button class="btn" data-mask="clear">끄기 &amp; ~</button><button class="btn" data-mask="toggle">반전 ^</button></div>
+  <div id="maskBoard" class="bitboard"></div>
+  <div class="valuepanel"><div class="equation" id="maskEq"></div><span class="small" id="maskExplain"></span></div>
+  <div class="toolbar"><button id="maskApply" class="btn primary">결과를 x에 적용</button><span id="maskStatus" class="status" role="status"></span></div>
+</div>
+<h3>기본 공식 4개 — 꼭 기억할 것</h3>
+<div class="table-scroll"><table><thead><tr><th>목적</th><th>C++ 표현</th><th>왜 동작할까?</th></tr></thead><tbody><tr><td><b>검사</b></td><td><code>(x &amp; (1u &lt;&lt; k)) != 0u</code></td><td>마스크에서 1인 자리만 결과에 남습니다.</td></tr><tr><td><b>켜기</b></td><td><code>x |= (1u &lt;&lt; k);</code></td><td>OR에서 1과 만나면 반드시 1입니다.</td></tr><tr><td><b>끄기</b></td><td><code>x &amp;= ~(1u &lt;&lt; k);</code></td><td>마스크를 반전하여 해당 자리만 0과 AND합니다.</td></tr><tr><td><b>반전</b></td><td><code>x ^= (1u &lt;&lt; k);</code></td><td>XOR에서 1과 만나면 뒤집히고 0과 만나면 유지됩니다.</td></tr></tbody></table></div>
+<h3>예제: 45의 2번 비트를 끄기</h3>
+<ol class="steps"><li><code>x = 45</code> → 00101101</li><li><code>1u &lt;&lt; 2</code> → 00000100</li><li>8비트로 본 반전 마스크 → 11111011</li><li><code>x &amp; ~mask</code> → 00101001 = 41</li></ol>
+<div class="callout good"><b>핵심 생각:</b> 마스크는 대상 비트만 골라내는 틀입니다. 나머지 비트에 어떤 값을 만나게 하면 원본이 그대로 유지되는지 생각하면 공식이 기억됩니다.</div>
+<div class="codebar"><span>예제 3 · 검사·켜기·끄기·반전 (각각 원래 x 기준)</span><button class="btn copy" data-code="codeMask">복사</button></div>
+<pre id="codeMask">#include &lt;iostream&gt;
+
+int main() {
+    unsigned int x = 45;
+    int k = 2;
+    unsigned int mask = 1u &lt;&lt; k;
+    std::cout &lt;&lt; "check = " &lt;&lt; ((x &amp; mask) != 0u) &lt;&lt; '\n';
+    std::cout &lt;&lt; "set = " &lt;&lt; (x | mask) &lt;&lt; '\n';
+    std::cout &lt;&lt; "clear = " &lt;&lt; (x &amp; ~mask) &lt;&lt; '\n';
+    std::cout &lt;&lt; "toggle = " &lt;&lt; (x ^ mask) &lt;&lt; '\n';
+    return 0;
+}</pre>
+<p><b>출력:</b> check = 1, set = 45, clear = 41, toggle = 41.</p>
+<h3>왜 검사 결과가 반드시 1은 아닐까?</h3><p>45에서 2번 비트를 검사하면 <code>45 &amp; 4</code>의 결과는 4입니다. 따라서 <code>(x &amp; mask) == 1u</code>로 검사하면 틀릴 수 있습니다. <code>!= 0u</code>로 검사해야 합니다.</p>
+<div class="practice">
+  <h4>올림피아드 입문 실전 · 상태 관리 (선택 실습)</h4>
+  <p><b>문제:</b> 처음에 0~7번 스위치가 모두 꺼져 있습니다. Q개의 명령이 주어집니다. 1은 켜기, 2는 끄기, 3은 반전, 4는 켜졌는지 검사입니다. 명령마다 번호 k가 주어지며, 검사 명령마다 1 또는 0을 출력하세요.</p>
+  <p><b>입력:</b> 첫 줄에 Q(1~100), 다음 Q개의 줄에 명령 t(1~4)와 번호 k(0~7)가 주어집니다.</p>
+  <p><b>예제 입력:</b></p>
+<pre class="solo">6
+1 2
+1 5
+4 2
+3 2
+4 2
+2 5</pre>
+  <p><b>예제 출력:</b></p>
+<pre class="solo">1
+0</pre>
+  <details><summary>정답 C++ 코드와 해설</summary>
+  <p>정수 하나를 0으로 초기화하고 모든 명령의 k에 해당하는 마스크를 만듭니다. 검사할 때만 출력합니다.</p>
+<pre class="solo">#include &lt;iostream&gt;
+
+int main() {
+    int q, t, k;
+    unsigned int x = 0;
+    std::cin &gt;&gt; q;
+    while (q--) {
+        std::cin &gt;&gt; t &gt;&gt; k;
+        unsigned int m = 1u &lt;&lt; k;
+        if (t == 1) x |= m;
+        else if (t == 2) x &amp;= ~m;
+        else if (t == 3) x ^= m;
+        else if (t == 4)
+            std::cout &lt;&lt; ((x &amp; m) != 0u) &lt;&lt; '\n';
+    }
+    return 0;
+}</pre>
+  <p><b>시간복잡도:</b> O(Q), <b>추가 공간복잡도:</b> O(1). 명령을 하나씩 처리하며 배열 없이 8개 상태를 관리합니다.</p></details>
+</div>
+<div class="practice"><h4>미니 문제 5</h4><p>x = 21(00010101)에서 1번 비트를 켜고, 그 결과에서 4번 비트를 끄면 최종 값은 얼마일까요?</p><details><summary>풀이 확인</summary><p>21 | 2 = 23(00010111). 23 &amp; ~16 = 7(00000111). 최종 값은 7입니다.</p></details></div>
+</section>
+
+<section class="lesson" data-title="정보올림피아드 응용" data-time="90–105분">
+<div class="meta">06 · 90–105분 · 15분</div>
+<h2>집합 표현과 XOR 응용</h2>
+<p class="lead">비트마스킹을 사용하면 복잡한 상태를 간단히 표현하고, 연산 한 번으로 여러 원소를 처리할 수 있습니다.</p>
+<h3>1. 원소가 있는지 비트로 나타내기</h3><p>예를 들어 0~7번 학생 중 누가 참가했는지 8비트로 기록합니다. 0번부터 7번까지 각 번호는 같은 번호의 비트에 대응합니다.</p>
+<div class="lab">
+  <div class="lab-label">직접 해 보기</div>
+  <h3>집합 A와 B 실험실</h3>
+  <p>학생 번호를 클릭하여 집합에 넣거나 빼세요. 합집합, 교집합, 차집합, 대칭차집합을 즉시 계산합니다.</p>
+  <h4>집합 A</h4><div class="set-buttons" id="setA"></div>
+  <h4>집합 B</h4><div class="set-buttons" id="setB"></div>
+  <div class="switcher" id="setOps"><button class="btn" data-setop="union">합집합 |</button><button class="btn" data-setop="inter">교집합 &amp;</button><button class="btn" data-setop="diff">A − B</button><button class="btn" data-setop="sym">대칭차 ^</button></div>
+  <div id="setBoard" class="bitboard"></div>
+  <div class="valuepanel"><div><span class="small">결과 집합</span><br><strong id="setResult"></strong></div><div id="setFormula" class="mono"></div></div>
+  <div class="toolbar"><button class="btn" id="setPreset">기본 예제</button><button class="btn" id="setEmpty">두 집합 비우기</button></div>
+</div>
+<p>예: A = {0, 2, 4}, B = {1, 2, 3}. 교집합은 {2}, 합집합은 {0, 1, 2, 3, 4}, A에서 B를 뺀 차집합은 {0, 4}입니다.</p>
+<h3>2. XOR로 짝 없는 값 찾기</h3><p>정수들이 정확히 두 번씩 등장하고 하나의 값만 한 번 등장할 때 XOR를 누적하면 그 하나를 찾을 수 있습니다.</p>
+<div class="grid3"><div class="tile"><strong>x ^ x = 0</strong><p>같은 값끼리 XOR하면 모든 비트가 같아서 0.</p></div><div class="tile"><strong>x ^ 0 = x</strong><p>0과 XOR하면 원래 값 그대로.</p></div><div class="tile"><strong>순서 무관</strong><p>XOR는 교환법칙과 결합법칙을 만족해 짝을 묶을 수 있습니다.</p></div></div>
+<div class="lab">
+  <div class="lab-label">단계별 시뮬레이션</div>
+  <h3>12 ^ 7 ^ 5 ^ 12 ^ 9 ^ 7 ^ 5</h3>
+  <p>누적값을 0에서 시작하고 다음 값을 차례로 XOR해 보세요.</p>
+  <div class="countline" id="xorChips"></div>
+  <div id="xorBoard" class="bitboard"></div>
+  <div class="valuepanel"><div class="equation" id="xorEq"></div><span class="small" id="xorMsg"></span></div>
+  <div class="toolbar"><button class="btn" id="xorPrev">이전 단계</button><button class="btn primary" id="xorNext">다음 XOR</button><button class="btn" id="xorReset">처음부터</button><button class="btn" id="xorEnd">끝까지 계산</button></div>
+</div>
+<div class="callout"><b>조건 확인:</b> 이 방법은 XOR 특성상 짝수 번 등장한 값은 상쇄되고 홀수 번 등장한 값은 남습니다. 홀수 번 등장하는 값이 하나라는 조건이 있어야 그 값을 그대로 찾습니다.</div>
+<div class="codebar"><span>예제 4 · XOR 누적</span><button class="btn copy" data-code="codeXor">복사</button></div>
+<pre id="codeXor">#include &lt;iostream&gt;
+
+int main() {
+    unsigned int a[] = {12, 7, 5, 12, 9, 7, 5};
+    unsigned int ans = 0;
+    for (unsigned int v : a) {
+        ans ^= v;
+    }
+    std::cout &lt;&lt; ans &lt;&lt; '\n';
+    return 0;
+}</pre>
+<p><b>출력:</b> 9. 범위 기반 for문(<code>for (unsigned int v : a)</code>)으로 배열의 값을 하나씩 읽습니다. 배열을 한 번만 순회하므로 시간복잡도 O(N), 추가 공간복잡도 O(1)입니다.</p>
+<h3>3. 부분집합의 개수 이해하기</h3><p>원소가 3개인 집합 {A, B, C}에서 각 원소를 고를지 말지는 0 또는 1입니다. 따라서 2<sup>3</sup> = 8개의 부분집합이 있습니다.</p>
+<div class="lab">
+  <div class="lab-label">직접 해 보기</div>
+  <h3>부분집합 생성기</h3>
+  <p>원소 수(n)를 바꾸고, 정수 마스크를 순서대로 움직여 어떤 부분집합인지 확인하세요.</p>
+  <div class="toolbar"><div class="field"><label for="subN">원소 수</label><input type="range" min="2" max="8" id="subN" value="3"><strong id="subNText">3</strong></div><button class="btn" id="subPrev">이전</button><button class="btn" id="subNext">다음</button><button class="btn" id="subZero">공집합</button></div>
+  <div class="field" style="margin:10px 0"><label for="subM">마스크</label><input type="range" min="0" max="7" id="subM" value="5"><strong id="subMText">5</strong></div>
+  <div class="countline" id="subChips"></div>
+  <div class="valuepanel"><div><span class="small">현재 부분집합</span><br><strong id="subResult"></strong></div><div><span class="small">가능한 부분집합</span><br><strong id="subCount"></strong></div></div>
+</div>
+<p>마스크를 0부터 <code>(1u &lt;&lt; n) - 1u</code>까지 증가시키면 모든 부분집합을 한 번씩 표현할 수 있습니다. 원소 수가 커지면 2<sup>n</sup>개로 빠르게 증가하므로 모든 부분집합을 순회하는 것은 작은 n에서만 적합합니다.</p>
+<div class="practice">
+  <h4>도전: C++로 모든 부분집합 출력하기 (선택 실습)</h4>
+  <p>원소 3개에 대해 0부터 7까지 모든 마스크를 순회하며 포함된 원소의 번호를 출력해 보세요. 아래 코드는 공집합을 첫 번째 줄에 출력합니다.</p>
+  <details><summary>정답 C++ 코드와 해설</summary>
+<pre class="solo">#include &lt;iostream&gt;
+
+int main() {
+    int n = 3;
+    for (unsigned int m = 0; m &lt; (1u &lt;&lt; n); m++) {
+        std::cout &lt;&lt; "{ ";
+        for (int k = 0; k &lt; n; k++) {
+            if (m &amp; (1u &lt;&lt; k))
+                std::cout &lt;&lt; k &lt;&lt; ' ';
+        }
+        std::cout &lt;&lt; "}\n";
+    }
+    return 0;
+}</pre>
+  <p>바깥 반복문은 2의 n제곱 개의 마스크, 안쪽 반복문은 n개의 비트를 검사합니다. 시간복잡도는 O(n × 2<sup>n</sup>)입니다.</p></details>
+</div>
+<div class="practice"><h4>미니 문제 6</h4><p>A={1,3,5}, B={0,3,5}일 때 A &amp; B, A ^ B가 표현하는 집합은? 원소 6개로 만들 수 있는 부분집합 개수는?</p><details><summary>풀이 확인</summary><p>교집합은 {3,5}, 대칭차집합은 {0,1}, 부분집합 개수는 2<sup>6</sup> = 64개입니다.</p></details></div>
+</section>
+
+<section class="lesson" data-title="종합 확인 문제" data-time="105–120분">
+<div class="meta">07 · 105–120분 · 15분</div>
+<h2>정보올림피아드 입문 확인 문제</h2>
+<p class="lead">10문제를 모두 풀면 채점 및 자세한 해설이 열립니다. 8비트 그림과 C++ 표현의 차이를 주의하세요.</p>
+<div class="goals"><b>복습 목표</b><ul><li>자리값, 비트 연산, 시프트, 마스킹을 종합적으로 적용한다.</li><li>헷갈리는 개념은 해당 단원으로 돌아가 직접 실험한다.</li></ul></div>
+<div id="quiz"></div>
+<div id="quizControls" class="card"><div id="quizProgress"><b>응답 0 / 10</b></div><div class="toolbar"><button id="gradeBtn" class="btn primary" disabled>모두 풀고 채점하기</button><button id="retryBtn" class="btn">다시 풀기</button></div><div id="quizScore" class="score" role="status"></div><p class="small" style="margin:6px 0 0">채점 전에는 정답과 해설이 표시되지 않습니다.</p></div>
+<div class="print-only">※ 인쇄용 문제에서는 정답이 자동 표시되지 않습니다. 화면에서 모두 응답한 후 채점할 수 있습니다.</div>
+<h3>오늘 꼭 기억할 5가지</h3>
+<div class="table-scroll"><table><thead><tr><th>개념</th><th>핵심</th></tr></thead><tbody><tr><td>자리값</td><td>오른쪽 끝이 0번, k번 자리값은 2<sup>k</sup></td></tr><tr><td>마스크 생성</td><td><code>1u &lt;&lt; k</code></td></tr><tr><td>검사 / 켜기</td><td><code>(x &amp; mask) != 0u</code> / <code>x |= mask;</code></td></tr><tr><td>끄기 / 반전</td><td><code>x &amp;= ~mask;</code> / <code>x ^= mask;</code></td></tr><tr><td>XOR 누적</td><td>같은 값이 짝수 번 등장하면 상쇄</td></tr></tbody></table></div>
+<div class="callout good"><b>다음 학습:</b> 오늘의 비트마스킹을 바탕으로 부분집합 탐색, 비트 개수 세기, 최하위 1비트(LSB) 활용 등 알고리즘 문제로 확장할 수 있습니다.</div>
+</section>
+
+<div class="footer-nav screen-only"><button class="btn" id="prevLesson">← 이전 단원</button><div class="right"><button class="btn" id="markDone">이 단원 완료</button><button class="btn primary" id="nextLesson">다음 단원 →</button></div></div>
+</main>
+</div>
+
+<footer class="sitefoot">
+  <div class="brand">SCM <span>-</span> Ph.D KIM</div>
+  <p class="small" style="margin:6px 0 0">정보올림피아드 입문 1강 · 비트와 비트마스킹 · C++17</p>
+  <div class="copyright">
+    
+  </div>
+</footer>
+
+<noscript><div class="nojs">인터랙티브 실습을 사용하려면 브라우저에서 JavaScript를 활성화해야 합니다.</div></noscript>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const bit = (v,k) => (v >>> k) & 1;
+const int8 = v => Math.max(0, Math.min(255, Math.trunc(Number(v)||0)));
+const arr = n => Array.from({length:n},(_,i)=>i);
+const escapeHTML = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- 코드 구문 강조 ---------- */
+(function(){
+  const KW=['int','double','char','bool','void','long','float','short','unsigned','signed',
+            'if','else','for','while','do','switch','case','default','break','continue','return',
+            'using','namespace','include','true','false','const','struct','class','auto'];
+  const FN=['std','cout','cin','endl','main'];
+  const re=new RegExp('(\\/\\/[^\\n]*)'+'|("(?:[^"\\\\]|\\\\.)*")'+"|('(?:[^'\\\\]|\\\\.)*')"+
+    '|\\b('+KW.join('|')+')\\b'+'|\\b('+FN.join('|')+')\\b'+'|\\b(\\d+(?:\\.\\d+)?)\\b','g');
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre').forEach(p=>{
+    p.innerHTML = esc(p.textContent).replace(re,(m,c,s,ch,kw,fn,num)=>
+      c?'<span class="cmt">'+c+'</span>':
+      s?'<span class="str">'+s+'</span>':
+      ch?'<span class="str">'+ch+'</span>':
+      kw?'<span class="kw">'+kw+'</span>':
+      fn?'<span class="fn">'+fn+'</span>':
+      num?'<span class="num">'+num+'</span>':m);
+  });
+})();
+
+/* ---------- 비트판 ---------- */
+function board(id, rows, opts={}) {
+  const positions = arr(8).reverse();
+  const host = $(id);
+  const previous = document.activeElement;
+  /* 포커스 복원은 행 '이름' 기준 — 모드에 따라 행 수가 달라져도 어긋나지 않음 */
+  const focusRow = previous?.closest?.(".bitrow")?.dataset?.rowkey;
+  const focusBit = previous?.dataset?.bit;
+  host.innerHTML = '<div class="bithead"><span>자리</span>'+positions.map(k=>'<span><b>'+k+'</b><br><span class="weight">'+(1<<k)+'</span></span>').join("")+'<span>십진수</span></div>';
+  rows.forEach(row=>{
+    const div=document.createElement("div"); div.className="bitrow"; div.dataset.rowkey=row.label;
+    const label=document.createElement("div");label.className="rowlabel";label.textContent=row.label;div.append(label);
+    positions.forEach(k=>{
+      const value=bit(row.value,k);
+      const e=document.createElement(row.onToggle?"button":"div");
+      if(row.onToggle){e.type="button";e.dataset.bit=k;e.setAttribute("aria-label",row.label+" "+k+"번 비트 "+value+" (누르면 반전)");e.setAttribute("aria-pressed",!!value);e.addEventListener("click",()=>row.onToggle(k));}
+      e.className=(row.onToggle?"bit":"bit-static")+(value?" on":"")+(opts.hot===k?" hot":"")+(row.changed?.includes(k)?" changed":"")+(row.lost?.includes(k)?" lost":"");
+      e.textContent=value;div.append(e);
+    });
+    const d=document.createElement("div");d.className="decimal";d.textContent=row.value&255;div.append(d);host.append(div);
+  });
+  if(focusRow!==undefined&&focusBit!==undefined)
+    host.querySelector('[data-rowkey="'+(window.CSS?.escape?CSS.escape(focusRow):focusRow)+'"] [data-bit="'+focusBit+'"]')?.focus({preventScroll:true});
+}
+function activeButton(selector, attr, val){document.querySelectorAll(selector).forEach(e=>{const yes=e.dataset[attr]===val;e.classList.toggle("selected",yes);e.setAttribute("aria-pressed",String(yes));});}
+function numberControl(id, get, set, render){
+  const e=$(id);
+  e.addEventListener("change",()=>{set(int8(e.value));render();});
+  e.addEventListener("input",()=>{ if(e.value!=="" && Number.isInteger(Number(e.value))&&Number(e.value)>=0&&Number(e.value)<=255){set(Number(e.value));render();}});
+  e.addEventListener("blur",()=>{e.value=get();});
+}
+
+/* ---------- 단원 이동 / 진도 ---------- */
+const sections=[...document.querySelectorAll(".lesson")], nav=$("nav");let current=0, done=new Set();
+const storageKey="scm_olymp_bit_v1";
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");if(Array.isArray(saved.done))done=new Set(saved.done.filter(x=>Number.isInteger(x)&&x>=0&&x<sections.length));if(Number.isInteger(saved.current)&&saved.current>=0&&saved.current<sections.length)current=saved.current;}catch{}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify({current,done:[...done]}));}catch{}}
+function showLesson(index,scroll=true){
+  current=Math.min(sections.length-1,Math.max(0,index));
+  sections.forEach((s,i)=>s.classList.toggle("active",i===current));
+  nav.innerHTML=sections.map((s,i)=>'<button type="button" class="nav-btn '+(i===current?"active":"")+'" data-lesson="'+i+'" '+(i===current?'aria-current="page"':'')+'><span class="nav-index">'+String(i+1).padStart(2,"0")+'</span><span class="nav-label">'+escapeHTML(s.dataset.title)+'<small>'+escapeHTML(s.dataset.time)+'</small></span><span class="nav-check">'+(done.has(i)?"✓":"")+'</span></button>').join("");
+  nav.querySelectorAll("button").forEach(b=>b.onclick=()=>showLesson(Number(b.dataset.lesson)));
+  $("progressText").textContent="학습 완료 "+done.size+" / "+sections.length+"단계";
+  $("progressBar").style.width=(done.size/sections.length*100)+"%";
+  $("prevLesson").disabled=current===0;$("nextLesson").disabled=current===sections.length-1;
+  $("markDone").textContent=done.has(current)?"✓ 완료됨 (취소)":"이 단원 완료";
+  save();if(scroll)sections[current].scrollIntoView({behavior:"instant",block:"start"});
+}
+$("prevLesson").onclick=()=>showLesson(current-1);$("nextLesson").onclick=()=>showLesson(current+1);
+$("markDone").onclick=()=>{done.has(current)?done.delete(current):done.add(current);showLesson(current,false);};
+$("printBtn").onclick=()=>window.print();
+$("resetCourse").onclick=()=>{if(confirm("진도 기록을 모두 지울까요?")){done.clear();showLesson(0);}};
+document.querySelectorAll(".copy").forEach(b=>b.onclick=async()=>{const txt=$(b.dataset.code).textContent;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{const t=document.createElement("textarea");t.value=txt;document.body.append(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw Error("copy");}b.textContent="복사 완료";setTimeout(()=>b.textContent="복사",1400);}catch{b.textContent="코드를 선택해 복사";}});
+
+/* ---------- 01 전등 ---------- */
+let lamp=5;
+function renderLamp(){
+  $("lamps").innerHTML=arr(4).reverse().map(k=>'<button type="button" data-lamp="'+k+'" class="'+(bit(lamp,k)?"on":"")+'" aria-pressed="'+!!bit(lamp,k)+'"><span class="small">'+k+'번</span><span class="bulb"></span><b>'+bit(lamp,k)+'</b><span class="small">'+(1<<k)+'</span></button>').join("");
+  $("lamps").querySelectorAll("button").forEach(b=>b.onclick=()=>{lamp^=1<<Number(b.dataset.lamp);renderLamp();$("lamps").querySelector('[data-lamp="'+b.dataset.lamp+'"]').focus({preventScroll:true});});
+  $("lampBinary").textContent=lamp.toString(2).padStart(4,"0");$("lampValue").textContent=lamp;
+  $("lampEquation").textContent=lamp?arr(4).reverse().filter(k=>bit(lamp,k)).map(k=>1<<k).join(" + ")+" = "+lamp:"모두 꺼짐 = 0";
+}
+$("lampsOff").onclick=()=>{lamp=0;renderLamp()};$("lampsOn").onclick=()=>{lamp=15;renderLamp()};$("lampsRandom").onclick=()=>{lamp=Math.floor(Math.random()*16);renderLamp()};
+
+/* ---------- 02 변환기 ---------- */
+let conv=45;
+function renderConv(){
+  board("convBoard",[{label:"이진수",value:conv,onToggle:k=>{conv^=1<<k;renderConv()}}]);
+  $("convNum").value=conv;
+  $("convEq").textContent=conv?arr(8).reverse().filter(k=>bit(conv,k)).map(k=>1<<k).join(" + ")+" = "+conv:"켜진 비트 없음 = 0";
+}
+numberControl("convNum",()=>conv,v=>conv=v,renderConv);
+$("convNum").addEventListener("input",()=>{const raw=$("convNum").value;$("convWarning").textContent=raw!==""&&(!Number.isInteger(Number(raw))||Number(raw)<0||Number(raw)>255)?"0~255 사이 정수를 입력하세요.":"";});
+$("convNum").addEventListener("change",()=>$("convWarning").textContent="");
+document.querySelectorAll("[data-conv]").forEach(b=>b.onclick=()=>{conv=Number(b.dataset.conv);renderConv()});
+
+/* ---------- 03 비트 연산 ---------- */
+let oa=13,ob=10,op="and",opHot=null;
+const operations={and:{symbol:"&",desc:"두 비트 모두 1일 때만 1입니다.",fn:(a,b)=>a&b},or:{symbol:"|",desc:"둘 중 하나라도 1이면 1입니다.",fn:(a,b)=>a|b},xor:{symbol:"^",desc:"두 비트가 다를 때만 1입니다.",fn:(a,b)=>a^b},not:{symbol:"~",desc:"A의 0과 1을 반전합니다. (8비트 표시)",fn:a=>(~a)&255}};
+function renderOps(){
+  const spec=operations[op],v=spec.fn(oa,ob);
+  activeButton("[data-op]","op",op);$("opA").value=oa;$("opB").value=ob;$("opB").disabled=op==="not";
+  const rows=[{label:"A",value:oa,onToggle:k=>{oa^=1<<k;renderOps()}}];
+  if(op!=="not")rows.push({label:"B",value:ob,onToggle:k=>{ob^=1<<k;renderOps()}});
+  rows.push({label:"결과",value:v});
+  board("opBoard",rows,{hot:opHot});
+  $("opEq").textContent=op==="not"?"(~"+oa+") & 255 = "+v:oa+" "+spec.symbol+" "+ob+" = "+v;
+  $("opExplanation").textContent=spec.desc;
+  $("opStepText").textContent=opHot===null?"":opHot+"번 자리: "+(op==="not"?"~"+bit(oa,opHot):bit(oa,opHot)+" "+spec.symbol+" "+bit(ob,opHot))+" = "+bit(v,opHot)+" (1비트 결과)";
+  const col={and:2,or:3,xor:4,not:5}[op];
+  document.querySelectorAll(".truth tr").forEach(r=>[...r.children].forEach((c,i)=>c.classList.toggle("focus",i===col)));
+}
+document.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{op=b.dataset.op;opHot=null;renderOps()});
+numberControl("opA",()=>oa,v=>oa=v,renderOps);numberControl("opB",()=>ob,v=>ob=v,renderOps);
+$("opPreset").onclick=()=>{oa=13;ob=10;opHot=null;renderOps()};
+$("opStep").onclick=()=>{opHot=opHot===null?7:(opHot+7)%8;renderOps()};
+$("opClear").onclick=()=>{opHot=null;renderOps()};
+
+/* ---------- 04 시프트 ---------- */
+let sv=13,sk=1,sd="left";
+function renderShift(){
+  activeButton("[data-dir]","dir",sd);$("shiftNum").value=sv;$("shiftK").value=sk;$("shiftKtext").textContent=sk;
+  let raw=sd==="left"?sv*(2**sk):sv>>>sk,res=raw&255;
+  const lost=arr(8).filter(k=>bit(sv,k)&&(sd==="left"?k+sk>7:k-sk<0));
+  board("shiftBoard",[{label:"원본",value:sv,onToggle:k=>{sv^=1<<k;renderShift()},lost},{label:"이동 후",value:res,changed:arr(8).filter(k=>bit(sv,k)!==bit(res,k))}]);
+  $("shiftEq").textContent=sv+" "+(sd==="left"?"<<":">>")+" "+sk+" → "+res+" (8비트)";
+  $("shiftInfo").textContent=sd==="left"?"실제 계산값 "+raw+(raw>255?" → 8비트만 남기면 "+res:""):"2의 "+sk+"제곱으로 나눈 몫: "+res;
+}
+numberControl("shiftNum",()=>sv,v=>sv=v,renderShift);
+$("shiftK").oninput=e=>{sk=Number(e.target.value);renderShift()};
+document.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{sd=b.dataset.dir;renderShift()});
+$("shiftNext").onclick=()=>{sk=(sk+1)%8;renderShift()};
+$("shiftPreset").onclick=()=>{sv=13;sk=1;sd="left";renderShift()};
+$("shiftMask").onclick=()=>{sv=1;sk=3;sd="left";renderShift()};
+$("shiftOverflow").onclick=()=>{sv=200;sk=1;sd="left";renderShift()};
+
+/* ---------- 05 마스킹 ---------- */
+let mx=45,mk=2,mo="check",mres=0;
+function renderMask(){
+  const mask=1<<mk;let explanation="",formula="",effective=mask;
+  switch(mo){
+    case "check":mres=mx&mask;formula="("+mx+" & "+mask+") != 0 → "+(mres!==0?1:0);explanation=mres!==0?"해당 비트가 켜져 있습니다. AND 실제 값은 "+mres+"입니다.":"해당 비트가 꺼져 있습니다.";break;
+    case "set":mres=mx|mask;formula=mx+" | "+mask+" = "+mres;explanation="선택한 비트를 1로 설정합니다.";break;
+    case "clear":effective=(~mask)&255;mres=mx&effective;formula=mx+" & ~"+mask+" = "+mres;explanation="반전 마스크로 선택한 비트만 0으로 설정합니다.";break;
+    case "toggle":mres=mx^mask;formula=mx+" ^ "+mask+" = "+mres;explanation="선택한 비트만 0↔1로 반전합니다.";break;
+  }
+  $("maskNum").value=mx;$("maskK").value=mk;$("maskKText").textContent=mk;activeButton("[data-mask]","mask",mo);
+  const rows=[{label:"x",value:mx,onToggle:k=>{mx^=1<<k;$("maskStatus").textContent="";renderMask();}},{label:"1u << k",value:mask}];
+  if(mo==="clear")rows.push({label:"~mask",value:effective});
+  rows.push({label:mo==="check"?"AND 결과":"결과",value:mres,changed:mo==="check"?[]:arr(8).filter(k=>bit(mx,k)!==bit(mres,k))});
+  board("maskBoard",rows,{hot:mk});
+  $("maskEq").textContent=formula;$("maskExplain").textContent=explanation;$("maskApply").disabled=mo==="check";
+}
+numberControl("maskNum",()=>mx,v=>{mx=v;$("maskStatus").textContent=""},renderMask);
+$("maskK").oninput=e=>{mk=Number(e.target.value);$("maskStatus").textContent="";renderMask()};
+document.querySelectorAll("[data-mask]").forEach(b=>b.onclick=()=>{mo=b.dataset.mask;$("maskStatus").textContent="";renderMask()});
+$("maskApply").onclick=()=>{if(mo==="check")return;const old=mx;mx=mres;renderMask();$("maskStatus").textContent=old+" → "+mx+" 적용 완료";};
+$("maskPreset").onclick=()=>{mx=45;mk=2;mo="check";$("maskStatus").textContent="";renderMask()};
+
+/* ---------- 06 집합 ---------- */
+let sa=21,sb=14,so="inter";
+function setString(v){return "{"+arr(8).filter(k=>bit(v,k)).join(", ")+"}";}
+function renderSet(){
+  const make=(id,v,which)=>{
+    $(id).innerHTML=arr(8).map(k=>'<button type="button" class="btn '+(bit(v,k)?"selected":"")+'" aria-pressed="'+!!bit(v,k)+'" data-student="'+k+'">'+k+'번'+(bit(v,k)?" ✓":"")+'</button>').join("");
+    $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{if(which==="a")sa^=1<<Number(b.dataset.student);else sb^=1<<Number(b.dataset.student);renderSet();$(id).querySelector('[data-student="'+b.dataset.student+'"]').focus({preventScroll:true});});
+  };
+  make("setA",sa,"a");make("setB",sb,"b");
+  let v,expr;
+  switch(so){case "inter":v=sa&sb;expr="A & B";break;case "union":v=sa|sb;expr="A | B";break;case "diff":v=sa&~sb;expr="A & ~B";break;default:v=sa^sb;expr="A ^ B";}
+  activeButton("[data-setop]","setop",so);
+  board("setBoard",[{label:"집합 A",value:sa,onToggle:k=>{sa^=1<<k;renderSet()}},{label:"집합 B",value:sb,onToggle:k=>{sb^=1<<k;renderSet()}},{label:"결과",value:v}]);
+  $("setResult").textContent=setString(v);$("setFormula").textContent=expr+" = "+v;
+}
+document.querySelectorAll("[data-setop]").forEach(b=>b.onclick=()=>{so=b.dataset.setop;renderSet()});
+$("setPreset").onclick=()=>{sa=21;sb=14;so="inter";renderSet()};
+$("setEmpty").onclick=()=>{sa=0;sb=0;renderSet()};
+
+/* ---------- 06 XOR ---------- */
+const xorData=[12,7,5,12,9,7,5],xorAcc=[0];xorData.forEach(v=>xorAcc.push(xorAcc[xorAcc.length-1]^v));let xp=0;
+function renderXor(){
+  const counts={};xorData.slice(0,xp).forEach(v=>counts[v]=(counts[v]||0)+1);
+  $("xorChips").innerHTML=xorData.map((v,i)=>'<span class="chip '+(i<xp?"done":"")+(i<xp&&counts[v]%2===0?" pair":"")+(i===xp?" next":"")+'">'+v+'</span>').join("");
+  let a=xp?xorAcc[xp-1]:0,b=xp?xorData[xp-1]:0,r=xorAcc[xp];
+  board("xorBoard",[{label:"이전 누적",value:a},{label:"이번 값",value:b},{label:"누적 결과",value:r}]);
+  $("xorEq").textContent=xp?a+" ^ "+b+" = "+r:"시작 누적값 = 0";
+  $("xorMsg").textContent=xp===xorData.length?"모든 짝이 사라져 9만 남았습니다.":xp+" / "+xorData.length+"개 처리 완료";
+  $("xorPrev").disabled=xp===0;$("xorNext").disabled=xp===xorData.length;
+}
+$("xorPrev").onclick=()=>{xp=Math.max(0,xp-1);renderXor()};$("xorNext").onclick=()=>{xp=Math.min(xorData.length,xp+1);renderXor()};
+$("xorReset").onclick=()=>{xp=0;renderXor()};$("xorEnd").onclick=()=>{xp=xorData.length;renderXor()};
+
+/* ---------- 06 부분집합 ---------- */
+let sn=3,sm=5;
+function renderSub(){
+  const nmax=1<<sn;sm=Math.min(sm,nmax-1);
+  $("subN").value=sn;$("subNText").textContent=sn;$("subM").max=nmax-1;$("subM").value=sm;
+  $("subMText").textContent=sm+" ("+sm.toString(2).padStart(sn,"0")+")";
+  const name=k=>String.fromCharCode(65+k);
+  $("subChips").innerHTML=arr(sn).map(k=>'<span class="chip '+(bit(sm,k)?"done":"")+'">'+name(k)+' · '+bit(sm,k)+'</span>').join("");
+  $("subResult").textContent="{"+arr(sn).filter(k=>bit(sm,k)).map(name).join(", ")+"}";
+  $("subCount").textContent=nmax+"개";
+  $("subPrev").disabled=sm===0;$("subNext").disabled=sm===nmax-1;
+}
+$("subN").oninput=e=>{sn=Number(e.target.value);renderSub()};
+$("subM").oninput=e=>{sm=Number(e.target.value);renderSub()};
+$("subPrev").onclick=()=>{sm=Math.max(0,sm-1);renderSub()};
+$("subNext").onclick=()=>{sm=Math.min((1<<sn)-1,sm+1);renderSub()};
+$("subZero").onclick=()=>{sm=0;renderSub()};
+
+/* ---------- 07 퀴즈 ---------- */
+const questions=[
+{q:"1. 6비트로 나타낼 수 있는 서로 다른 상태의 개수는?",opts:["6개","32개","63개","64개"],a:3,why:"각 비트에 2가지 선택이 있으므로 2⁶ = 64개입니다. 가능한 값은 0~63입니다."},
+{q:"2. 이진수 00101101의 십진수 값은?",opts:["41","43","45","53"],a:2,why:"32 + 8 + 4 + 1 = 45입니다."},
+{q:"3. 13 & 10의 십진수 값은?",opts:["7","8","10","15"],a:1,why:"1101 AND 1010 = 1000 = 8. 둘 다 1인 비트만 남습니다."},
+{q:"4. 13 | 10의 십진수 값은?",opts:["5","7","8","15"],a:3,why:"1101 OR 1010 = 1111 = 15. 하나라도 1이면 1입니다."},
+{q:"5. 13 ^ 10의 십진수 값은?",opts:["7","8","13","23"],a:0,why:"1101 XOR 1010 = 0111 = 7. 서로 다른 자리만 1입니다."},
+{q:"6. 부호 없는 정수 19u >> 2의 값은?",opts:["4","5","8","76"],a:0,why:"오른쪽 시프트 두 칸은 4로 나눈 몫이므로 4입니다."},
+{q:"7. 5번 비트만 1인 마스크를 만드는 C++ 표현은?",opts:["1u >> 5","1u << 4","1u << 5","5u << 1"],a:2,why:"번호는 0부터 시작합니다. 1u << 5 = 32 = 00100000입니다."},
+{q:"8. x = 45일 때 2번 비트만 끄는 코드는?",opts:["x |= (1u << 2);","x &= ~(1u << 2);","x ^= (1u << 3);","x &= (1u << 2);"],a:1,why:"마스크를 NOT으로 반전 후 AND하면 2번 비트만 0이 됩니다. 결과는 41입니다."},
+{q:"9. x에서 k번 비트가 켜져 있는지 정확히 검사하는 표현은?",opts:["(x & (1u << k)) == 1u","x | (1u << k)","(x & (1u << k)) != 0u","x ^ (1u << k)"],a:2,why:"AND 결과는 0 또는 2의 k제곱입니다. 1과 비교하면 k가 0이 아닐 때 오답이 될 수 있습니다."},
+{q:"10. 12 ^ 7 ^ 5 ^ 12 ^ 9 ^ 7 ^ 5의 값은?",opts:["0","5","9","12"],a:2,why:"12, 7, 5는 각각 두 번 등장해 XOR하면 0이 되고 9만 남습니다."}
+];
+let answers=Array(questions.length).fill(null),graded=false;
+function renderQuiz(){
+  const host=$("quiz");
+  host.innerHTML=questions.map((q,i)=>'<div class="quizitem" data-q="'+i+'"><h4 id="qtitle'+i+'">'+escapeHTML(q.q)+'</h4><div role="group" aria-labelledby="qtitle'+i+'">'+q.opts.map((opt,j)=>'<label class="option" data-opt="'+j+'"><input type="radio" name="q'+i+'" value="'+j+'" '+(answers[i]===j?"checked":"")+' '+(graded?"disabled":"")+'><span>'+escapeHTML(opt)+'</span></label>').join("")+'</div><div class="feedback" id="fb'+i+'"></div></div>').join("");
+  host.querySelectorAll("input").forEach(e=>e.onchange=()=>{answers[Number(e.name.slice(1))]=Number(e.value);updateQuiz();});
+  updateQuiz();
+}
+function updateQuiz(){const answered=answers.filter(a=>a!==null).length;$("quizProgress").innerHTML="<b>응답 "+answered+" / "+questions.length+"</b>";$("gradeBtn").disabled=answered!==questions.length||graded;}
+$("gradeBtn").onclick=()=>{
+  if(answers.some(x=>x===null)||graded)return;graded=true;let score=0;
+  questions.forEach((q,i)=>{
+    const right=answers[i]===q.a;score+=right?1:0;
+    const wrapper=$("quiz").querySelector('[data-q="'+i+'"]');
+    wrapper.querySelectorAll("input").forEach(e=>e.disabled=true);
+    wrapper.querySelector('[data-opt="'+q.a+'"]').classList.add("correct");
+    if(!right)wrapper.querySelector('[data-opt="'+answers[i]+'"]').classList.add("incorrect");
+    const fb=$("fb"+i);fb.className="feedback show "+(right?"ok":"no");
+    fb.textContent=(right?"정답! ":"오답. 정답: "+q.opts[q.a]+" — ")+q.why;
+  });
+  $("quizScore").textContent="점수 "+score+" / "+questions.length+" ("+(score*10)+"점)";updateQuiz();
+};
+$("retryBtn").onclick=()=>{answers.fill(null);graded=false;$("quizScore").textContent="";renderQuiz();$("quiz").scrollIntoView({behavior:"smooth",block:"start"})};
+
+renderLamp();renderConv();renderOps();renderShift();renderMask();renderSet();renderXor();renderSub();renderQuiz();showLesson(current,false);
+</script>
+</body>
+</html>
