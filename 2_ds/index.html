@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세영코딩연구소 | 정보올림피아드 입문 2강 · 배열 · 스택 · 큐 · 트리 · 그래프</title>
+<style>
+:root{
+  --bg:#0b1220; --panel:#121c2e; --panel2:#17233a; --panel3:#0e1b31; --line:#24334f;
+  --ink:#e8eefc; --ink-dim:#9fb0cd; --ink-faint:#6d80a3;
+  --teal:#2dd4bf; --teal-deep:#1d9c8d; --blue:#60a5fa; --amber:#fbbf24;
+  --rose:#fb7185; --violet:#a78bfa; --green:#34d399;
+  --code:#0a1526;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  font-size:16.5px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+button:disabled{opacity:.36;cursor:not-allowed}
+a{color:var(--blue)}
+.shell{max-width:1400px;margin:0 auto;padding:0 24px 70px}
+
+/* ===== HERO ===== */
+.hero{
+  background:
+    radial-gradient(900px 400px at 10% -20%, rgba(45,212,191,.20), transparent 60%),
+    radial-gradient(900px 420px at 90% -10%, rgba(96,165,250,.17), transparent 60%),
+    linear-gradient(180deg,#0d1627,#0b1220);
+  border:1px solid var(--line);border-top:0;border-radius:0 0 26px 26px;
+  padding:42px 40px 34px;margin-bottom:22px;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;
+  letter-spacing:.14em;color:var(--teal);background:rgba(45,212,191,.08);
+  border:1px solid rgba(45,212,191,.35);padding:6px 14px;border-radius:999px;
+}
+.hero h1{font-size:clamp(28px,4.2vw,44px);font-weight:900;line-height:1.22;margin:16px 0 12px;letter-spacing:-.02em}
+.hero h1 span{color:var(--teal)}
+.hero p.lede{color:var(--ink-dim);font-size:17px;max-width:780px;margin:0}
+.hero-legend{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.hero-legend span{background:var(--panel2);border:1px solid var(--line);color:var(--ink-dim);border-radius:10px;font-size:13.5px;font-weight:700;padding:6px 13px}
+
+/* ===== UTILITY ===== */
+.utility{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 20px;flex-wrap:wrap}
+.progress-wrap{flex:1;min-width:200px;max-width:430px}
+.progress-text{font-weight:800;font-size:13px;margin-bottom:6px;color:var(--ink-dim);letter-spacing:.02em}
+.progress{height:8px;border-radius:50px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--teal-deep),var(--teal));width:0;transition:width .3s}
+
+/* ===== LAYOUT ===== */
+.layout{display:grid;grid-template-columns:262px minmax(0,1fr);gap:22px;align-items:start}
+.sidebar{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;position:sticky;top:16px}
+.sidebar h2{font-size:13px;letter-spacing:.12em;color:var(--teal);margin:4px 8px 12px;font-weight:800}
+.nav-btn{width:100%;border:1px solid transparent;background:transparent;text-align:left;border-radius:11px;margin:3px 0;padding:11px;color:var(--ink-dim);display:flex;gap:11px;align-items:flex-start;line-height:1.45;transition:.14s}
+.nav-btn:hover{background:var(--panel2);color:var(--ink)}
+.nav-btn.active{background:var(--teal);color:#06211e;border-color:var(--teal)}
+.nav-index{font-size:13px;font-weight:900;min-width:22px;opacity:.75}
+.nav-btn.active .nav-index{opacity:1}
+.nav-label{font-size:15px;font-weight:800;flex:1;color:inherit}
+.nav-label small{display:block;font-size:12px;font-weight:600;opacity:.75;margin-top:1px}
+.nav-check{font-size:14px;font-weight:900;color:var(--teal)}
+.nav-btn.active .nav-check{color:#06211e}
+.sidebar-note{border-top:1px solid var(--line);margin:12px 4px 0;padding:12px 6px 2px;font-size:12.5px;color:var(--ink-faint);line-height:1.6}
+.main{min-width:0}
+
+/* ===== LESSON ===== */
+.lesson{display:none;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px 34px;scroll-margin-top:15px}
+.lesson.active{display:block;animation:fade .24s ease}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.meta{color:var(--teal);font-size:12.5px;font-weight:800;letter-spacing:.1em}
+.lesson h2{font-size:clamp(25px,3vw,34px);font-weight:900;line-height:1.26;margin:6px 0 10px;letter-spacing:-.015em}
+.lead{color:var(--ink-dim);font-size:17px;margin:0 0 22px}
+.lesson h3{font-size:21px;font-weight:800;margin:32px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}
+.lesson h4{font-size:16px;font-weight:800;margin:18px 0 8px}
+.lesson p{margin:10px 0}
+.small{font-size:13px;color:var(--ink-dim)}
+
+.goals{background:var(--panel2);border-left:4px solid var(--teal);border-radius:11px;padding:14px 18px;margin:16px 0}
+.goals b{color:var(--teal);font-size:13px;letter-spacing:.06em}
+.goals ul{margin:7px 0 0;padding-left:21px;color:var(--ink-dim)}
+.goals li{margin:4px 0}
+.callout{padding:14px 18px;border-radius:11px;background:rgba(251,191,36,.07);border-left:4px solid var(--amber);margin:16px 0;color:var(--ink-dim)}
+.callout b{color:var(--amber)}
+.callout.good{background:rgba(45,212,191,.07);border-left-color:var(--teal)}
+.callout.good b{color:var(--teal)}
+.card{border:1px solid var(--line);border-radius:13px;padding:17px 19px;margin:16px 0;background:var(--panel2)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px 17px;min-width:0}
+.tile strong{color:var(--teal);display:block;font-size:17px;font-weight:800;margin-bottom:3px}
+.tile p{margin:4px 0 0;font-size:14.5px;color:var(--ink-dim)}
+.steps{padding-left:22px;color:var(--ink-dim)}
+.steps li{margin:6px 0}
+.nowrap{white-space:nowrap}
+
+/* ===== CODE ===== */
+.mono,code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,"D2Coding",Menlo,monospace}
+code{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#7dd3fc;font-weight:700;font-size:.92em;overflow-wrap:anywhere}
+.codebar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel3);border:1px solid var(--line);border-bottom:0;border-radius:13px 13px 0 0;padding:9px 15px;margin:16px 0 0;font-size:13px;font-weight:700;color:var(--ink-faint)}
+.codebar .btn{min-height:30px;padding:3px 11px;font-size:12.5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:0 0 13px 13px;padding:17px 19px;margin:0 0 16px;font-size:14px;line-height:1.72;color:#d7e3f7;overflow:auto;tab-size:4;white-space:pre}
+pre .kw{color:#7dd3fc;font-weight:700}
+pre .str{color:#fcd34d}
+pre .cmt{color:#5c7399;font-style:italic}
+pre .num{color:#f9a8d4}
+pre .fn{color:var(--teal)}
+
+/* ===== LAB ===== */
+.lab{background:linear-gradient(180deg,rgba(45,212,191,.05),rgba(45,212,191,0)),var(--panel2);border:1px solid #2a4560;border-radius:16px;padding:20px 22px;margin:20px 0}
+.lab-label{display:inline-block;background:rgba(45,212,191,.14);color:var(--teal);border:1px solid rgba(45,212,191,.4);font-size:11.5px;font-weight:800;letter-spacing:.1em;padding:3px 10px;border-radius:6px;margin-bottom:9px}
+.lab h3{margin:0 0 6px;font-size:20px;border:0;padding:0}
+.lab p{margin:5px 0 13px;color:var(--ink-dim);font-size:14.5px}
+.lab .field{min-width:0}
+
+/* ===== CONTROLS ===== */
+.btn{border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink-dim);padding:8px 14px;font-weight:700;min-height:40px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.14s;line-height:1.35}
+.btn:hover{background:var(--panel3);color:var(--ink);border-color:#36507d}
+.btn.primary{background:var(--teal);color:#06211e;border-color:var(--teal);font-weight:800}
+.btn.primary:hover{filter:brightness(1.12);background:var(--teal);color:#06211e}
+.btn.selected{background:rgba(45,212,191,.17);border-color:var(--teal);color:var(--teal)}
+.btn.danger{color:var(--rose)}
+.btn.danger:hover{border-color:var(--rose)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.switcher{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.field{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.field label{font-weight:800;font-size:13px;color:var(--ink-dim);white-space:nowrap}
+.field input[type=number],.field input[type=text],.field select{
+  padding:8px 11px;background:var(--code);border:1px solid var(--line);border-radius:9px;
+  color:var(--ink);font-size:14px;max-width:100%
+}
+.field input[type=number]{width:96px}
+.field input[type=text]{width:min(240px,100%)}
+.field select{font-weight:700}
+.field input:focus,.field select:focus{border-color:var(--teal)}
+@media(max-width:730px){.field{flex-wrap:wrap}.field label{white-space:normal}}
+
+/* ===== METRICS ===== */
+.ds-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.metric{border:1px solid var(--line);background:var(--code);border-radius:12px;padding:11px 14px;min-width:0}
+.metric span{display:block;font-size:12.5px;color:var(--ink-faint);font-weight:700}
+.metric b{display:block;font-size:20px;color:var(--teal);overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-weight:900}
+.metric.full{grid-column:1/-1}
+
+/* ===== ARRAY / QUEUE CELLS ===== */
+.array-scroller,.queue-scroller{overflow-x:auto;padding:4px 2px 10px}
+.array-strip{display:grid;grid-template-columns:repeat(8,minmax(62px,1fr));gap:7px;min-width:540px;margin:12px 0}
+.queue-strip{display:grid;grid-template-columns:repeat(6,minmax(76px,1fr));gap:8px;min-width:490px;margin:12px 0}
+.array-cell,.queue-cell{display:flex;flex-direction:column;align-items:center;position:relative;padding:0;border:0;background:transparent;color:var(--ink-dim);min-width:0;font-weight:800;font-size:14px}
+.array-cell .cell-value,.queue-cell .cell-value{
+  width:100%;height:56px;padding:0 5px;display:flex;align-items:center;justify-content:center;
+  border:2px solid #2b3f5e;background:var(--code);border-radius:10px;line-height:1;
+  font-size:21px;font-family:ui-monospace,Consolas,monospace;font-weight:900;color:var(--ink);transition:.13s
+}
+.array-cell.empty .cell-value,.queue-cell.empty .cell-value{color:#445c80;border-style:dashed;background:rgba(10,21,38,.5)}
+.array-cell.hot .cell-value,.queue-cell.hot .cell-value{background:rgba(251,191,36,.16);border-color:var(--amber);color:var(--amber);outline:2px solid rgba(251,191,36,.45);outline-offset:2px}
+.array-cell.goodcell .cell-value,.queue-cell.goodcell .cell-value{background:rgba(45,212,191,.16);border-color:var(--teal);color:var(--teal)}
+.array-cell .cell-index,.queue-cell .cell-index{font-size:12px;color:var(--ink-faint);margin:2px 0 5px;font-family:ui-monospace,Consolas,monospace}
+.array-cell .cell-state,.queue-cell .cell-state{font-size:10.5px;text-align:center;min-height:17px;line-height:1.2;margin-top:5px;color:var(--ink-faint)}
+.array-cell:focus-visible,.queue-cell:focus-visible{outline:3px solid var(--amber);border-radius:8px}
+
+/* ===== STEP UI ===== */
+.stepbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.stepcount{margin-left:auto;font-size:13px;color:var(--ink-faint);font-weight:700;font-variant-numeric:tabular-nums}
+.stepmsg{min-height:72px;border:1px solid var(--line);background:var(--code);border-left:4px solid var(--teal);border-radius:11px;padding:13px 16px;margin:11px 0;line-height:1.6;color:var(--ink-dim);font-size:14.5px}
+.stepmsg strong{color:var(--teal)}
+.orderstrip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:40px;margin:5px 0 12px}
+.orderchip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:40px;border:1px solid var(--line);border-radius:9px;background:var(--code);color:var(--ink-dim);font-weight:900;font-family:ui-monospace,Consolas,monospace;padding:0 10px}
+.orderchip.current{border:2px solid var(--amber);background:rgba(251,191,36,.15);color:var(--amber)}
+.orderchip.done{background:rgba(45,212,191,.13);border-color:rgba(45,212,191,.5);color:var(--teal)}
+.history{margin:10px 0 0;padding:11px 13px;border:1px solid var(--line);background:var(--code);border-radius:10px;min-height:56px;font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-dim)}
+
+/* ===== STACK ===== */
+.stack-view{display:grid;grid-template-columns:minmax(110px,200px) minmax(0,1fr);gap:18px;align-items:center;background:var(--code);border:1px solid var(--line);border-radius:13px;padding:16px;max-width:680px;margin:14px auto}
+.stack-column{display:flex;flex-direction:column;gap:7px;padding:10px 13px 7px;border-left:3px solid #35527a;border-right:3px solid #35527a;border-bottom:5px solid #35527a;border-radius:0 0 10px 10px;margin-top:12px}
+.stack-row{min-height:43px;border:2px solid #2b3f5e;background:var(--panel3);border-radius:9px;display:flex;justify-content:space-between;align-items:center;padding:6px 12px;font-weight:900;font-family:ui-monospace,Consolas,monospace;gap:5px;color:var(--ink)}
+.stack-row.empty{border-style:dashed;background:rgba(10,21,38,.5);color:#445c80}
+.stack-row.top{border-color:var(--amber);background:rgba(251,191,36,.14);color:var(--amber)}
+.stack-legend{min-width:0}
+.stack-legend strong{color:var(--teal);font-size:17px}
+.stack-row .tag{font-size:10.5px;font-family:inherit;color:var(--ink-faint);font-weight:700}
+.stack-row.top .tag{color:var(--amber)}
+.flowline{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--teal);font-weight:800;margin:7px 0;font-size:13.5px}
+
+/* ===== DIAGRAM ===== */
+.diagram{position:relative;isolation:isolate;width:100%;max-width:760px;margin:10px auto 15px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(600px 300px at 50% 0%,rgba(45,212,191,.05),transparent 70%),var(--code);overflow:hidden;aspect-ratio:1.8;min-height:250px}
+.diagram.tree{aspect-ratio:1.74}
+.diagram .edge{position:absolute;height:3px;background:#33496b;transform-origin:left center;pointer-events:none;z-index:0;border-radius:9px}
+.diagram .edge.path{height:5px;background:var(--blue)}
+.diagram .edge.active{height:5px;background:var(--teal)}
+.diagram .node{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border:2px solid #2b3f5e;border-radius:50%;background:var(--panel3);color:var(--ink);display:flex;align-items:center;justify-content:center;font:900 20px ui-monospace,Consolas,monospace;z-index:2;padding:0;transition:.14s}
+.diagram .node:hover,.diagram .node:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.diagram .node.selected{background:rgba(96,165,250,.14);border:3px solid var(--blue);color:var(--blue)}
+.diagram .node.relation{background:rgba(96,165,250,.10);border-color:var(--blue);color:var(--blue)}
+.diagram .node.visited{background:rgba(45,212,191,.16);border-color:var(--teal);color:var(--teal)}
+.diagram .node.frontier{background:rgba(96,165,250,.14);border-color:var(--blue);color:var(--blue)}
+.diagram .node.current{background:rgba(251,191,36,.18);border:3px solid var(--amber);color:var(--amber);box-shadow:0 0 0 4px rgba(251,191,36,.18)}
+.diagram .node.endpoint{outline:3px dashed var(--violet);outline-offset:4px;background:rgba(167,139,250,.14);border-color:var(--violet);color:var(--violet)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12.5px;color:var(--ink-faint);margin:8px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;display:inline-block;border-radius:4px;border:1px solid #2b3f5e;background:var(--code)}
+.legend i.current{background:rgba(251,191,36,.3);border-color:var(--amber)}
+.legend i.visited{background:rgba(45,212,191,.3);border-color:var(--teal)}
+.legend i.frontier{background:rgba(96,165,250,.3);border-color:var(--blue)}
+.legend i.path{background:var(--blue);border-color:var(--blue)}
+
+/* ===== TABLES ===== */
+.table-scroll{overflow:auto;max-width:100%;border-radius:12px;border:1px solid var(--line);margin:13px 0}
+table{width:100%;border-collapse:collapse;background:var(--code)}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-size:14.5px}
+thead th{background:var(--panel3);color:var(--ink-dim);font-weight:800;font-size:13px;letter-spacing:.03em}
+tbody tr:last-child td{border-bottom:0}
+td b{color:var(--ink)}
+td.mono{font-family:ui-monospace,Consolas,monospace;color:var(--teal);font-weight:800}
+.guide-table td:first-child{font-weight:800;white-space:nowrap;color:var(--ink)}
+.matrix td,.matrix th{text-align:center;vertical-align:middle;padding:7px 10px;font-family:ui-monospace,Consolas,monospace}
+.matrix td.one{background:rgba(45,212,191,.16);color:var(--teal);font-weight:900}
+.matrix td.zero{color:var(--ink-faint)}
+.matrix td.diag{background:rgba(255,255,255,.03)}
+.adj-list{list-style:none;margin:7px 0;padding:0}
+.adj-list li{border-bottom:1px solid var(--line);padding:7px 5px;display:flex;gap:9px;align-items:center;font-size:14.5px;flex-wrap:wrap}
+.adj-list li:last-child{border:0}
+.adj-list b{min-width:38px;font-family:ui-monospace,Consolas,monospace;color:var(--teal)}
+.mini-node{display:inline-flex;border:1px solid #2b3f5e;background:var(--panel3);border-radius:6px;padding:1px 8px;font-weight:800;font-family:ui-monospace,Consolas,monospace;color:var(--blue)}
+
+/* ===== VISUAL MAP ===== */
+.visual-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:14px 0}
+.visual-map .tile{padding:12px 10px;min-width:0;text-align:center}
+.visual-map .tile strong{font-size:16px}
+.visual-map .mini-visual{height:58px;display:flex;align-items:center;justify-content:center;gap:3px;font:800 13px ui-monospace,Consolas,monospace;color:var(--teal);margin-bottom:6px}
+.mini-visual .sq{width:23px;height:25px;background:rgba(45,212,191,.12);border:1px solid #2b3f5e;border-radius:4px;display:grid;place-items:center;color:var(--teal)}
+.mini-visual .mini-stack{display:flex;flex-direction:column;gap:2px}
+.mini-visual .mini-stack .sq{width:34px;height:15px;font-size:11px}
+.mini-visual .mini-node{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;padding:0}
+.mini-visual .mini-tree{display:grid;justify-items:center;gap:4px}
+.mini-visual .mini-tree>div{display:flex;gap:8px;align-items:center}
+
+/* ===== PRACTICE ===== */
+.practice{background:var(--panel2);border:1px solid #2a4560;border-radius:13px;padding:16px 19px;margin:20px 0}
+.practice h4{margin:0 0 8px;color:var(--blue);font-size:15px}
+.practice p{margin:7px 0}
+.practice details{margin-top:11px;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.3);border-radius:10px;padding:11px 14px}
+.practice summary{cursor:pointer;font-weight:800;color:var(--teal);font-size:14px}
+.practice details p{margin:8px 0;color:var(--ink-dim);font-size:14.5px}
+
+/* ===== QUIZ ===== */
+.quizitem{border:1px solid var(--line);border-radius:13px;padding:17px 19px;margin:13px 0;background:var(--panel2)}
+.quizitem h4{margin:0 0 11px;font-size:16px;color:var(--ink);line-height:1.5}
+.option{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:7px 0;cursor:pointer;line-height:1.5;background:var(--code);font-size:14.5px;color:var(--ink-dim);transition:.13s}
+.option:hover{border-color:#36507d;color:var(--ink)}
+.option:has(input:checked){background:rgba(96,165,250,.12);border-color:var(--blue);color:var(--ink)}
+.option input{width:18px;height:18px;accent-color:var(--teal);flex-shrink:0}
+.option.correct{border:2px solid var(--teal);background:rgba(45,212,191,.13);color:var(--teal);font-weight:700}
+.option.incorrect{border:2px solid var(--rose);background:rgba(251,113,133,.11);color:var(--rose)}
+.feedback{display:none;margin:11px 0 0;padding:11px 14px;border-radius:9px;font-size:14px}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(45,212,191,.10);border-left:3px solid var(--teal);color:var(--ink-dim)}
+.feedback.no{background:rgba(251,113,133,.10);border-left:3px solid var(--rose);color:var(--ink-dim)}
+.score{color:var(--teal);font-size:23px;font-weight:900}
+
+/* ===== FOOTER ===== */
+.footer-nav{border-top:1px solid var(--line);margin-top:28px;padding-top:17px;display:flex;gap:9px;flex-wrap:wrap;justify-content:space-between}
+.footer-nav .right{display:flex;gap:8px;flex-wrap:wrap}
+.sitefoot{border-top:1px solid var(--line);margin-top:34px;padding:26px 4px 0;text-align:center}
+.brand{font-weight:900;font-size:16px;letter-spacing:-.01em;color:var(--ink)}
+.brand span{color:var(--teal)}
+.copyright{max-width:800px;margin:14px auto 0;padding:14px 17px;border:1px solid var(--line);border-radius:11px;background:var(--panel);font-size:13px;color:var(--ink-dim);line-height:1.8;text-align:left}
+.copyright b{color:var(--amber)}
+.print-only{display:none}
+.nojs{padding:18px;background:rgba(251,191,36,.1);border:1px solid var(--amber);border-radius:12px;margin:16px 0}
+.status{min-height:1.4em;font-weight:700;color:var(--green);font-size:13.5px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1040px){
+  .shell{padding:0 16px 50px}.hero{padding:32px 24px 26px}
+  .layout{grid-template-columns:200px minmax(0,1fr);gap:15px}
+  .sidebar{padding:10px}.lesson{padding:24px 20px}
+  .nav-label{font-size:14px}
+  .grid3,.visual-map{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ds-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  body{font-size:16px}.shell{padding:0 12px 40px}
+  .hero{border-radius:0 0 18px 18px;padding:26px 18px 22px}
+  .hero p.lede{font-size:15.5px}
+  .layout{display:block}
+  .sidebar{position:static;margin:0 0 14px;padding:11px}
+  .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .nav-btn{margin:0;padding:9px 7px;border:1px solid var(--line);gap:7px}
+  .nav-label{font-size:12.5px}.nav-label small{font-size:11px}
+  .nav-index{font-size:12px;min-width:16px}
+  .sidebar-note{display:none}
+  .lesson{padding:19px 14px;border-radius:14px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .visual-map{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lab{padding:15px 12px}
+  .stack-view{padding:11px;gap:12px;grid-template-columns:minmax(92px,130px) minmax(0,1fr)}
+  .stack-row{padding:4px 8px;min-height:37px}
+  .stack-column{padding:7px}
+  .diagram{aspect-ratio:1.45;min-height:238px}
+  .diagram.tree{aspect-ratio:1.37}
+  .diagram .node{width:38px;height:38px;font-size:17px}
+  .stepcount{margin-left:0}
+  .stepmsg{padding:11px;min-height:60px}
+  .array-strip{min-width:500px}
+  .queue-strip{min-width:465px}
+  .array-cell .cell-value,.queue-cell .cell-value{height:46px;font-size:18px}
+  .metric b{font-size:18px}
+  pre{font-size:12.5px;padding:13px}
+  th,td{padding:8px 10px;font-size:13.5px}
+  .matrix td,.matrix th{padding:5px}
+}
+
+/* ===== PRINT ===== */
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;color:#000;font-size:10.5pt;line-height:1.55}
+  .shell{max-width:none;padding:0}
+  .hero{background:#fff!important;color:#000;border:2px solid #000;border-radius:0;padding:14px;margin:0 0 10px}
+  .eyebrow{color:#000;background:#fff;border-color:#888}
+  .hero h1,.hero h1 span{font-size:22pt;color:#000}
+  .hero p.lede{font-size:11pt;color:#222}
+  .hero-legend span{background:#fff;border-color:#888;color:#000}
+  .utility,.sidebar,.footer-nav,.codebar .btn,.toolbar,.switcher,.stepbar,.screen-only,#quizControls,.nojs,.lab .status{display:none!important}
+  .layout{display:block}
+  .lesson{display:block!important;border:0;padding:0;margin:14px 0;break-before:page;background:#fff}
+  .lesson:first-child{break-before:auto}
+  .lesson h2{font-size:18pt;color:#000}
+  .lesson h3{font-size:14pt;color:#000;border-left:4px solid #000}
+  .lead,.small,.goals ul,.callout,.tile p,.practice details p,.stepmsg,.history,.legend,.adj-list{color:#222}
+  .meta,.lab-label,.tile strong,.practice h4,.goals b,.callout b,.metric b,.score,.stack-legend strong,.flowline,.adj-list b,td.mono{color:#000}
+  .lab,.card,.tile,.callout,.goals,.practice,.quizitem,.metric,.stepmsg,.history,.stack-view{break-inside:avoid;background:#fff!important;border:1px solid #888;color:#000}
+  .lab-label{background:#fff;border:1px solid #777}
+  .grid2,.grid3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .visual-map{grid-template-columns:repeat(5,minmax(0,1fr))}
+  pre{font-size:8.5pt;background:#f5f5f5;color:#000;border:1px solid #777;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid;border-radius:6px}
+  pre .kw,pre .fn{color:#0b4a8a}pre .str{color:#8a5a00}pre .cmt{color:#555}pre .num{color:#8a1560}
+  code{background:#eee;color:#000;border-color:#aaa}
+  .codebar{background:#fff;color:#000;border-color:#888}
+  table{background:#fff}thead th{background:#eee;color:#000}
+  th,td{border-color:#999;color:#000}
+  .table-scroll{overflow:visible;border-color:#999}
+  .matrix td.one{background:#ddd!important;color:#000}
+  .array-scroller,.queue-scroller{overflow:visible}
+  .array-strip,.queue-strip{min-width:0;grid-template-columns:repeat(8,minmax(0,1fr))}
+  .queue-strip{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .array-cell .cell-value,.queue-cell .cell-value{font-size:14pt;height:32px;color:#000!important;border:1px solid #555;background:#fff!important}
+  .array-cell .cell-index,.array-cell .cell-state,.queue-cell .cell-index,.queue-cell .cell-state{color:#333}
+  .stack-row{color:#000!important;background:#fff!important;border-color:#777!important}
+  .stack-column{border-color:#777}
+  .diagram{max-width:560px;min-height:230px;aspect-ratio:1.9;break-inside:avoid;background:#fff!important;border-color:#888}
+  .diagram.tree{aspect-ratio:1.65}
+  .diagram .node{color:#000!important;border-color:#555!important;background:#fff!important;box-shadow:none}
+  .diagram .node.current,.diagram .node.visited,.diagram .node.frontier,.diagram .node.selected,.diagram .node.relation{background:#ddd!important}
+  .diagram .edge{background:#999!important;print-color-adjust:exact}
+  .orderchip{background:#fff!important;border-color:#777;color:#000}
+  .mini-node,.mini-visual .sq{background:#fff!important;border-color:#777;color:#000}
+  .option{background:#fff;border-color:#999;color:#000;padding:4px 10px}
+  .option.correct{border:2px solid #222}
+  .option.incorrect{border:2px dashed #666}
+  .print-only{display:block;font-size:9.5pt;color:#333}
+  .sitefoot{break-inside:avoid}
+  .brand,.brand span{color:#000}
+  .copyright{background:#fff;border-color:#888;color:#222}
+  .copyright b{color:#000}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<header class="hero">
+  <div class="eyebrow">◆ 정보올림피아드 입문 · LESSON 02</div>
+  <h1>자료구조의 <span>세계</span></h1>
+  <p class="lede">배열, 스택, 큐, 트리, 그래프를 직접 조작하면서 자료를 저장하고 찾아가는 방법을 이해합니다.</p>
+  <div class="hero-legend"><span>총 120분</span><span>초·중등 입문</span><span>C++17</span><span>시각화 실습 8종</span><span>확인 문제 10문항</span></div>
+</header>
+
+<div class="utility">
+  <div class="progress-wrap">
+    <div class="progress-text" id="progressText">학습 완료 0 / 7단계</div>
+    <div class="progress"><div id="progressBar"></div></div>
+  </div>
+  <div class="toolbar" style="margin:0">
+    <button class="btn" id="printBtn">교재 인쇄 / PDF</button>
+    <button class="btn danger" id="resetCourse">학습 기록 초기화</button>
+  </div>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <h2>120분 수업 순서</h2>
+  <nav class="nav" id="nav" aria-label="강의 목차"></nav>
+  <p class="sidebar-note">각 단원에서 그림을 조작하고 결과를 예측해 보세요. 실습은 시뮬레이션이며 C++ 코드는 별도 컴파일러에서 실행합니다.</p>
+</aside>
+<main class="main">
+
+<section class="lesson active" data-title="자료구조의 시작" data-time="00–05분">
+<div class="meta">01 · 00–05분 · 5분</div>
+<h2>자료구조는 왜 필요할까?</h2>
+<p class="lead">자료구조(Data Structure)는 정보를 사용 목적에 맞게 저장하고 정리하는 방법입니다. 같은 자료라도 정리 방법이 다르면 접근하고 처리하는 속도가 달라집니다.</p>
+<div class="goals"><b>이번 수업의 핵심 질문</b><ul><li>원하는 번호의 자료를 즉시 찾으려면?</li><li>가장 최근 자료 또는 가장 먼저 도착한 자료를 꺼내려면?</li><li>계층 관계와 복잡한 연결 관계를 나타내려면?</li></ul></div>
+<div class="visual-map">
+  <div class="tile"><div class="mini-visual"><span class="sq">7</span><span class="sq">3</span><span class="sq">9</span></div><strong>배열</strong><p>순서와 번호</p></div>
+  <div class="tile"><div class="mini-visual"><div class="mini-stack"><span class="sq">9</span><span class="sq">3</span><span class="sq">7</span></div><span>↕</span></div><strong>스택</strong><p>최근 항목부터</p></div>
+  <div class="tile"><div class="mini-visual">← <span class="sq">7</span><span class="sq">3</span><span class="sq">9</span> ←</div><strong>큐</strong><p>먼저 도착한 순서</p></div>
+  <div class="tile"><div class="mini-visual"><div class="mini-tree"><span class="mini-node">1</span><div>╱ ╲</div><div><span class="mini-node">2</span><span class="mini-node">3</span></div></div></div><strong>트리</strong><p>계층 관계</p></div>
+  <div class="tile"><div class="mini-visual"><div class="mini-tree"><div><span class="mini-node">1</span>—<span class="mini-node">2</span></div><div>╲ ╱</div><span class="mini-node">3</span></div></div><strong>그래프</strong><p>연결 관계</p></div>
+</div>
+<h3>정보올림피아드에서 하는 일</h3>
+<p>문제에서 어떤 작업을 많이 해야 하는지 먼저 찾습니다. 원소 번호로 접근한다면 배열, 뒤에서부터 꺼낸다면 스택, 앞에서부터 꺼낸다면 큐를 생각합니다. 부모와 자식 관계라면 트리, 도시나 친구 사이의 연결이라면 그래프를 생각합니다.</p>
+<div class="table-scroll"><table class="guide-table"><thead><tr><th>자료구조</th><th>쉽게 비유하면</th><th>핵심 질문</th></tr></thead><tbody><tr><td>배열</td><td>번호가 붙은 사물함</td><td>3번 칸에는 무엇이 있을까?</td></tr><tr><td>스택</td><td>접시 쌓기</td><td>가장 위의 접시는?</td></tr><tr><td>큐</td><td>매표소 대기줄</td><td>가장 먼저 온 사람은?</td></tr><tr><td>트리</td><td>폴더 구조, 가계도</td><td>부모와 자식은 누구일까?</td></tr><tr><td>그래프</td><td>도로망, 친구 연결</td><td>어디에서 어디로 갈 수 있을까?</td></tr></tbody></table></div>
+<div class="callout good"><b>시간복잡도 맛보기:</b> 자료가 N개일 때, N과 관계없이 한 번 정도의 작업이 필요하면 O(1), 원소 수에 비례해 확인해야 하면 O(N)이라고 표현합니다. 정확한 실행 횟수나 초 수를 뜻하지는 않습니다.</div>
+</section>
+
+<section class="lesson" data-title="배열과 탐색" data-time="05–25분">
+<div class="meta">02 · 05–25분 · 20분</div>
+<h2>배열(Array) — 번호가 붙은 칸</h2>
+<p class="lead">같은 자료형의 원소들이 연속된 공간에 순서대로 저장됩니다. C++에서는 첫 번째 원소의 인덱스가 0입니다.</p>
+<div class="goals"><b>학습 목표</b><ul><li>인덱스와 값의 차이, 배열의 크기와 사용 중인 원소 수를 구별한다.</li><li>접근, 수정, 순차 탐색, 중간 삽입·삭제를 시각적으로 이해한다.</li></ul></div>
+<div class="lab">
+  <span class="lab-label">실험 1</span>
+  <h3>배열 조작 및 순차 탐색</h3>
+  <p>8칸의 공간에 처음 5개 원소가 들어 있습니다. 칸을 누르면 인덱스가 선택됩니다. 삽입·삭제·탐색을 선택한 뒤 단계 버튼을 눌러 원소의 이동이나 비교를 관찰하세요.</p>
+  <div class="toolbar"><div class="field"><label for="arIndex">인덱스</label><input id="arIndex" type="number" min="0" max="7" value="2" step="1"></div><div class="field"><label for="arValue">값 / 찾을 값</label><input id="arValue" type="number" min="-99" max="999" value="7" step="1"></div><button class="btn" id="arReset">초기 배열</button></div>
+  <div class="array-scroller"><div id="arrayCells" class="array-strip" aria-label="배열 원소"></div></div>
+  <div class="ds-summary"><div class="metric"><span>저장 용량</span><b>8칸</b></div><div class="metric"><span>사용 중인 원소 수</span><b id="arSize">5</b></div><div class="metric"><span>이번 작업 횟수</span><b id="arCount">0</b></div></div>
+  <div class="toolbar"><button class="btn" id="arRead">읽기 a[i]</button><button class="btn" id="arWrite">수정</button><button class="btn" id="arFind">순차 탐색</button><button class="btn" id="arInsert">삽입</button><button class="btn" id="arDelete">삭제</button></div>
+  <div class="stepbar"><button class="btn" id="arPrev">← 이전 단계</button><button class="btn primary" id="arNext">다음 단계 →</button><button class="btn" id="arAuto">자동 재생</button><button class="btn" id="arFinish">끝까지</button><span class="stepcount" id="arProgress">준비</span></div>
+  <div class="stepmsg" id="arMessage" role="status"></div>
+  <p class="small">파란 테두리: 일반 원소 / 노란색: 이번 단계에서 확인·이동하는 칸 / 초록색: 찾았거나 변경된 위치.</p>
+</div>
+<h3>1. 인덱스 접근과 수정</h3><p>예를 들어 <code>a[2]</code>는 세 번째 원소입니다. 인덱스를 알고 있으면 바로 그 칸에 접근할 수 있으므로 읽기와 수정은 O(1)입니다. 길이가 n인 데이터의 유효 인덱스는 0~n−1입니다.</p>
+<h3>2. 순차 탐색(Linear Search)</h3><ol class="steps"><li>0번 인덱스에서 시작합니다.</li><li>찾으려는 값과 현재 원소를 비교합니다.</li><li>같으면 인덱스를 반환하고, 다르면 다음 원소를 검사합니다.</li><li>끝까지 없으면 −1을 반환합니다. 최악의 경우 O(N)입니다.</li></ol>
+<h3>3. 중간 삽입과 삭제</h3><p>연속된 자료를 유지하려면 중간에 넣을 때 뒤쪽 원소들을 오른쪽으로 옮기고, 삭제할 때 뒤쪽 원소들을 왼쪽으로 옮겨야 합니다. 따라서 최악의 경우 O(N)입니다. 삽입은 남는 공간이 있어야 가능합니다.</p>
+<div class="callout"><b>주의:</b> C++의 기본 배열 <code>int a[8]</code>은 크기가 고정됩니다. 실습에서 n은 현재 사용 중인 원소 수일 뿐이며, 실제 배열 용량을 늘리거나 줄이지 않습니다. 범위를 벗어난 인덱스 접근은 정의되지 않은 동작입니다.</div>
+<div class="codebar"><span>예제 1 · 순차 탐색 (C++17)</span><button class="btn copy" data-code="codeArray">복사</button></div>
+<pre id="codeArray">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int a[5] = {4, 7, 2, 9, 5};
+    int target = 7;
+    int answer = -1;
+    for (int i = 0; i &lt; 5; i++) {
+        if (a[i] == target) {
+            answer = i;
+            break;
+        }
+    }
+    cout &lt;&lt; answer &lt;&lt; '\n';
+    return 0;
+}</pre>
+<p><b>출력:</b> 1 (값 7은 1번 인덱스에 있습니다.)</p>
+<div class="codebar"><span>예제 2 · 2번 위치에 8 삽입하기</span><button class="btn copy" data-code="codeInsert">복사</button></div>
+<pre id="codeInsert">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int a[8] = {4, 7, 2, 9, 5};
+    int n = 5, pos = 2, value = 8;
+    if (n &lt; 8 &amp;&amp; pos &gt;= 0 &amp;&amp; pos &lt;= n) {
+        for (int i = n; i &gt; pos; i--)
+            a[i] = a[i - 1];
+        a[pos] = value;
+        n++;
+    }
+    for (int i = 0; i &lt; n; i++)
+        cout &lt;&lt; a[i] &lt;&lt; ' ';
+    cout &lt;&lt; '\n';
+    return 0;
+}</pre>
+<p><b>출력:</b> 4 7 8 2 9 5. 뒤에서부터 옮겨야 기존 값을 덮어쓰지 않습니다.</p>
+<div class="practice"><h4>미니 문제 1</h4><p>배열 {10, 20, 30, 40}에서 1번 위치를 삭제하면 어떤 순서가 될까요?</p><details><summary>풀이 확인</summary><p>20을 삭제하고 30을 1번 칸, 40을 2번 칸으로 당깁니다. 결과는 {10, 30, 40}입니다.</p></details></div>
+</section>
+
+<section class="lesson" data-title="스택 · LIFO" data-time="25–40분">
+<div class="meta">03 · 25–40분 · 15분</div>
+<h2>스택(Stack) — 마지막이 먼저</h2>
+<p class="lead">스택은 한쪽 끝(top)에서 넣고 꺼내는 자료구조입니다. 가장 나중에 넣은 원소가 가장 먼저 나옵니다. 이를 LIFO(후입선출)라고 합니다.</p>
+<div class="goals"><b>학습 목표</b><ul><li>push, pop, top의 역할을 구분한다.</li><li>스택이 비었을 때 삭제하면 안 됨을 이해한다.</li></ul></div>
+<div class="lab">
+  <span class="lab-label">실험 2</span>
+  <h3>접시 쌓기 스택</h3>
+  <p>입력한 값을 위에 쌓고, 삭제 버튼으로 가장 위의 값을 꺼내 보세요. 이 실습에서는 6개까지 쌓을 수 있습니다.</p>
+  <div class="toolbar"><div class="field"><label for="stValue">넣을 값</label><input id="stValue" type="number" min="-99" max="999" value="30"></div><button class="btn primary" id="stPush">push · 넣기</button><button class="btn" id="stPop">pop · 꺼내기</button><button class="btn" id="stTop">top · 확인</button><button class="btn" id="stReset">초기화</button><button class="btn" id="stEmpty">비우기</button></div>
+  <div class="stack-view"><div id="stackCells" class="stack-column"></div><div class="stack-legend"><strong>↑ 이쪽에서만 넣고 꺼내요</strong><p class="small">top은 가장 위의 원소입니다.</p><div class="metric"><span>현재 top</span><b id="stTopValue">20</b></div><div class="metric" style="margin-top:8px"><span>원소 수</span><b id="stSize">2</b></div></div></div>
+  <div class="stepmsg" id="stMessage" role="status"></div><div class="history" id="stHistory"></div>
+</div>
+<div class="table-scroll"><table><thead><tr><th>C++ 연산</th><th>동작</th><th>일반적인 복잡도</th></tr></thead><tbody><tr><td><code>s.push(x)</code></td><td>맨 위에 x 추가</td><td>O(1)</td></tr><tr><td><code>s.pop()</code></td><td>맨 위 원소 삭제 (값을 반환하지 않음)</td><td>O(1)</td></tr><tr><td><code>s.top()</code></td><td>맨 위 원소 확인</td><td>O(1)</td></tr><tr><td><code>s.empty()</code></td><td>비어 있는지 확인</td><td>O(1)</td></tr></tbody></table></div>
+<div class="callout"><b>중요:</b> <code>pop()</code>은 값을 반환하지 않습니다. 값을 사용하려면 <code>top()</code>으로 먼저 확인한 다음 <code>pop()</code>을 호출합니다. 빈 스택에는 top이나 pop을 호출하지 않습니다.</div>
+<div class="codebar"><span>예제 3 · STL stack</span><button class="btn copy" data-code="codeStack">복사</button></div>
+<pre id="codeStack">#include &lt;iostream&gt;
+#include &lt;stack&gt;
+using namespace std;
+
+int main() {
+    stack&lt;int&gt; s;
+    s.push(10);
+    s.push(20);
+    s.push(30);
+    while (!s.empty()) {
+        cout &lt;&lt; s.top() &lt;&lt; ' ';
+        s.pop();
+    }
+    cout &lt;&lt; '\n';
+    return 0;
+}</pre>
+<p><b>출력:</b> 30 20 10.</p>
+<div class="lab">
+  <span class="lab-label">실험 3</span>
+  <h3>괄호 검사 — 스택의 첫 번째 응용</h3>
+  <p>괄호 문자열에서 여는 괄호를 만나면 push, 닫는 괄호를 만나면 스택의 여는 괄호를 pop합니다. 순서를 틀리거나 종류가 다르면 올바른 괄호가 아닙니다. (문자 종류: <code>()[]{}</code>)</p>
+  <div class="toolbar"><div class="field" style="flex:1"><label for="parenInput">괄호 문자열 (최대 30자)</label><input id="parenInput" type="text" maxlength="30" value="([{}])"></div><button class="btn primary" id="parenStart">검사 시작</button><button class="btn" id="parenBad">틀린 예제</button></div>
+  <div class="orderstrip" id="parenChars"></div>
+  <div class="stepbar"><button class="btn" id="parenPrev">← 이전</button><button class="btn primary" id="parenNext">다음 문자 →</button><button class="btn" id="parenEnd">결과까지</button><span class="stepcount" id="parenProgress"></span></div>
+  <div class="metric"><span>스택 (왼쪽이 바닥, 오른쪽이 top)</span><div id="parenStack" class="orderstrip" style="margin:5px 0"></div></div>
+  <div class="stepmsg" id="parenMessage" role="status"></div>
+</div>
+<div class="practice"><h4>미니 문제 2</h4><p>빈 스택에서 push(4), push(8), pop(), push(3), top()을 차례로 실행하면 top의 값은?</p><details><summary>풀이 확인</summary><p>차례로 [4], [4,8], [4], [4,3]이 됩니다. top은 3입니다.</p></details></div>
+</section>
+
+<section class="lesson" data-title="큐 · FIFO" data-time="40–55분">
+<div class="meta">04 · 40–55분 · 15분</div>
+<h2>큐(Queue) — 먼저 온 것이 먼저</h2>
+<p class="lead">큐는 뒤(rear/back)에서 새 원소를 넣고 앞(front)에서 원소를 꺼내는 자료구조입니다. FIFO(선입선출) 방식입니다.</p>
+<div class="goals"><b>학습 목표</b><ul><li>front와 back을 구분하고 삽입·삭제 순서를 예측한다.</li><li>스택과 큐의 차이, BFS에 큐가 쓰이는 이유를 이해한다.</li></ul></div>
+<div class="lab">
+  <span class="lab-label">실험 4</span>
+  <h3>대기줄 만들기</h3>
+  <p>뒤쪽으로 새 값을 넣고 앞쪽에서 하나씩 꺼냅니다. 같은 값 10, 20, 30을 넣었을 때 스택과 어떻게 다른지 비교해 보세요. 최대 6개까지 저장할 수 있으며 화면에는 논리적인 순서만 표시합니다.</p>
+  <div class="toolbar"><div class="field"><label for="qValue">넣을 값</label><input id="qValue" type="number" min="-99" max="999" value="30"></div><button class="btn primary" id="qPush">enqueue · 넣기</button><button class="btn" id="qPop">dequeue · 꺼내기</button><button class="btn" id="qFront">front · 확인</button><button class="btn" id="qReset">초기화</button><button class="btn" id="qEmpty">비우기</button></div>
+  <div class="flowline"><span>← 나가는 곳 (front)</span><span>들어오는 곳 (back) ←</span></div>
+  <div class="queue-scroller"><div id="queueCells" class="queue-strip"></div></div>
+  <div class="ds-summary"><div class="metric"><span>Front</span><b id="qFrontValue">10</b></div><div class="metric"><span>Back</span><b id="qBackValue">20</b></div><div class="metric"><span>원소 수</span><b id="qSize">2</b></div></div>
+  <div class="stepmsg" id="qMessage" role="status"></div><div class="history" id="qHistory"></div>
+</div>
+<div class="table-scroll"><table><thead><tr><th>C++ 연산</th><th>동작</th></tr></thead><tbody><tr><td><code>q.push(x)</code></td><td>뒤쪽에 x 추가 (enqueue)</td></tr><tr><td><code>q.pop()</code></td><td>앞쪽 원소 삭제 (dequeue, 반환 없음)</td></tr><tr><td><code>q.front()</code></td><td>첫 번째 원소 확인</td></tr><tr><td><code>q.back()</code></td><td>마지막 원소 확인</td></tr><tr><td><code>q.empty()</code></td><td>비었는지 확인</td></tr></tbody></table></div>
+<p>기본 STL <code>queue</code>의 위 연산들은 보통 O(1)입니다. 화면에서는 삭제 후 원소가 왼쪽으로 당겨져 보이지만, 실제로는 큐의 구현에 따라 앞 위치를 이동하거나 다른 내부 구조를 사용합니다.</p>
+<div class="codebar"><span>예제 4 · STL queue</span><button class="btn copy" data-code="codeQueue">복사</button></div>
+<pre id="codeQueue">#include &lt;iostream&gt;
+#include &lt;queue&gt;
+using namespace std;
+
+int main() {
+    queue&lt;int&gt; q;
+    q.push(10);
+    q.push(20);
+    q.push(30);
+    while (!q.empty()) {
+        cout &lt;&lt; q.front() &lt;&lt; ' ';
+        q.pop();
+    }
+    cout &lt;&lt; '\n';
+    return 0;
+}</pre>
+<p><b>출력:</b> 10 20 30.</p>
+<div class="grid2"><div class="tile"><strong>스택 LIFO</strong><p>나중에 들어간 30이 먼저 나옵니다. 예: 실행 취소, DFS, 괄호 검사.</p></div><div class="tile"><strong>큐 FIFO</strong><p>먼저 들어간 10이 먼저 나옵니다. 예: 대기열, 작업 순서, BFS.</p></div></div>
+<div class="practice"><h4>미니 문제 3</h4><p>빈 큐에 5, 9, 2를 넣고 pop()을 한 번 실행한 다음 7을 넣었습니다. front와 back은 각각 얼마일까요?</p><details><summary>풀이 확인</summary><p>큐는 [9, 2, 7]이므로 front = 9, back = 7입니다.</p></details></div>
+</section>
+
+<section class="lesson" data-title="트리와 순회" data-time="55–80분">
+<div class="meta">05 · 55–80분 · 25분</div>
+<h2>트리(Tree) — 부모와 자식의 관계</h2>
+<p class="lead">트리는 모든 정점이 연결되어 있고 사이클이 없는 무방향 그래프입니다. 루트(뿌리)를 정하면 부모·자식 관계가 생겨 계층 구조를 만들 수 있습니다.</p>
+<div class="goals"><b>학습 목표</b><ul><li>루트, 노드, 간선, 부모, 자식, 리프, 깊이를 구별한다.</li><li>이진 트리의 전위·중위·후위·레벨 순회 순서를 예측한다.</li></ul></div>
+<div class="lab">
+  <span class="lab-label">실험 5</span>
+  <h3>트리 구조 관찰</h3>
+  <p>노드를 클릭하면 부모, 자식, 깊이, 해당 노드를 루트로 하는 부분 트리의 크기를 확인할 수 있습니다. 이 트리는 왼쪽·오른쪽 자식이 최대 하나씩인 이진 트리입니다.</p>
+  <div id="treeDiagram" class="diagram tree" aria-label="트리 노드 선택"></div>
+  <div class="legend"><span><i class="current"></i>선택된 노드</span><span><i class="frontier"></i>부모·자식</span><span><i class="path"></i>루트까지 경로</span></div>
+  <div class="ds-summary"><div class="metric"><span>선택한 노드</span><b id="treeSelected"></b></div><div class="metric"><span>부모</span><b id="treeParent"></b></div><div class="metric"><span>자식 (왼쪽 / 오른쪽)</span><b id="treeChildren"></b></div><div class="metric"><span>깊이 (루트=0)</span><b id="treeDepth"></b></div><div class="metric"><span>부분 트리 크기</span><b id="treeSize"></b></div><div class="metric"><span>종류</span><b id="treeType"></b></div></div>
+  <div class="stepmsg" id="treeInfo" role="status"></div>
+</div>
+<div class="table-scroll"><table><thead><tr><th>용어</th><th>의미</th><th>그림 예시</th></tr></thead><tbody><tr><td>루트(root)</td><td>부모가 없는 시작 노드</td><td>1</td></tr><tr><td>간선(edge)</td><td>두 노드를 연결하는 선</td><td>1—2</td></tr><tr><td>부모 / 자식</td><td>한 단계 위 / 아래의 노드</td><td>2의 부모는 1, 자식은 4·5</td></tr><tr><td>리프(leaf)</td><td>자식이 없는 노드</td><td>4, 6, 7</td></tr><tr><td>깊이(depth)</td><td>루트에서 노드까지의 간선 수</td><td>7의 깊이는 3</td></tr><tr><td>높이(height)</td><td>이 자료에서는 노드에서 가장 깊은 리프까지의 간선 수</td><td>트리 전체의 높이는 3</td></tr></tbody></table></div>
+<div class="callout good"><b>트리의 성질:</b> 노드 N개로 구성된 트리에는 간선이 정확히 N−1개 있고 어느 두 노드 사이에도 단순 경로(정점을 중복 방문하지 않는 경로)가 정확히 하나 있습니다. 단, 간선 수가 N−1이라는 사실만으로 무조건 트리라고 판단할 수는 없습니다. 연결성도 확인해야 합니다.</div>
+<div class="callout"><b>이진 트리와 이진 탐색 트리는 다릅니다.</b> 이진 트리는 노드마다 자식이 최대 두 개인 트리입니다. 이진 탐색 트리는 여기에 값의 정렬 규칙까지 추가된 특별한 트리입니다. 이번 그림은 일반 이진 트리입니다.</div>
+<h3>트리를 어떤 순서로 방문할까?</h3>
+<div class="grid2"><div class="tile"><strong>전위 순회 (Preorder)</strong><p>나 → 왼쪽 → 오른쪽. 먼저 현재 노드를 처리합니다.</p></div><div class="tile"><strong>중위 순회 (Inorder)</strong><p>왼쪽 → 나 → 오른쪽. 이진 트리에서 왼쪽 자식과 오른쪽 자식 사이에 현재 노드를 처리합니다.</p></div><div class="tile"><strong>후위 순회 (Postorder)</strong><p>왼쪽 → 오른쪽 → 나. 자식을 모두 처리한 후 현재 노드를 처리합니다.</p></div><div class="tile"><strong>레벨 순회 (Level-order)</strong><p>깊이가 낮은 노드부터 왼쪽에서 오른쪽으로. 큐를 사용합니다.</p></div></div>
+<div class="lab">
+  <span class="lab-label">실험 6</span>
+  <h3>트리 순회 시뮬레이션</h3>
+  <p>같은 트리에서도 순회 규칙에 따라 기록 순서가 달라집니다. 다음 버튼을 눌러 실제 방문 순서를 완성하세요. 여기서 방문은 노드를 출력·기록하는 시점을 뜻합니다.</p>
+  <div class="switcher"><button class="btn" data-tree-mode="pre">전위</button><button class="btn" data-tree-mode="in">중위</button><button class="btn" data-tree-mode="post">후위</button><button class="btn" data-tree-mode="level">레벨</button></div>
+  <div id="treeWalkDiagram" class="diagram tree" aria-label="트리 순회 상태"></div>
+  <div class="legend"><span><i class="current"></i>이번에 기록한 노드</span><span><i class="visited"></i>이미 기록한 노드</span></div>
+  <div class="metric"><span>방문 기록</span><div id="treeWalkOrder" class="orderstrip" style="margin:5px 0"></div></div>
+  <div class="stepbar"><button class="btn" id="twPrev">← 이전</button><button class="btn primary" id="twNext">다음 방문 →</button><button class="btn" id="twAuto">자동 재생</button><button class="btn" id="twReset">처음으로</button><button class="btn" id="twEnd">끝까지</button><span id="twProgress" class="stepcount"></span></div>
+  <div class="stepmsg" id="twMessage" role="status"></div>
+</div>
+<div class="codebar"><span>예제 5 · 이진 트리 전위·중위·후위 순회</span><button class="btn copy" data-code="codeTree">복사</button></div>
+<pre id="codeTree">#include &lt;iostream&gt;
+using namespace std;
+
+// 0은 자식이 없다는 뜻 (노드 번호는 1~7)
+int L[8] = {0, 2, 4, 0, 0, 7, 0, 0};
+int R[8] = {0, 3, 5, 6, 0, 0, 0, 0};
+
+void preorder(int u) {
+    if (u == 0) return;
+    cout &lt;&lt; u &lt;&lt; ' ';
+    preorder(L[u]);
+    preorder(R[u]);
+}
+void inorder(int u) {
+    if (u == 0) return;
+    inorder(L[u]);
+    cout &lt;&lt; u &lt;&lt; ' ';
+    inorder(R[u]);
+}
+void postorder(int u) {
+    if (u == 0) return;
+    postorder(L[u]);
+    postorder(R[u]);
+    cout &lt;&lt; u &lt;&lt; ' ';
+}
+
+int main() {
+    preorder(1);  cout &lt;&lt; '\n';
+    inorder(1);   cout &lt;&lt; '\n';
+    postorder(1); cout &lt;&lt; '\n';
+    return 0;
+}</pre>
+<div class="table-scroll"><table><thead><tr><th>순회</th><th>출력 순서</th></tr></thead><tbody><tr><td>전위</td><td class="mono">1 2 4 5 7 3 6</td></tr><tr><td>중위</td><td class="mono">4 2 7 5 1 3 6</td></tr><tr><td>후위</td><td class="mono">4 7 5 2 6 3 1</td></tr><tr><td>레벨</td><td class="mono">1 2 3 4 5 6 7</td></tr></tbody></table></div>
+<div class="callout"><b>재귀 맛보기:</b> 자기 자신을 호출하는 함수가 재귀 함수입니다. <code>preorder(L[u])</code>는 왼쪽 부분 트리를 같은 규칙으로 순회하라는 뜻입니다. 자식 번호가 0이면 더 이상 내려가지 않고 돌아옵니다. 이 예제의 순회는 노드마다 일정한 일을 하므로 O(N)입니다.</div>
+<div class="practice"><h4>미니 문제 4</h4><p>노드 5의 부모와 자식은? 전체 트리의 리프 개수와 간선 개수는?</p><details><summary>풀이 확인</summary><p>부모 2, 왼쪽 자식 7, 오른쪽 자식 없음. 리프는 4, 6, 7로 3개, 전체 노드는 7개이므로 간선은 6개입니다.</p></details></div>
+</section>
+
+<section class="lesson" data-title="그래프 · BFS/DFS" data-time="80–105분">
+<div class="meta">06 · 80–105분 · 25분</div>
+<h2>그래프(Graph) — 연결의 세계</h2>
+<p class="lead">그래프는 정점(vertex)과 간선(edge)의 모음입니다. 트리보다 일반적인 관계를 표현하며, 여러 경로나 사이클이 있을 수도 있고 연결되지 않은 정점이 있을 수도 있습니다.</p>
+<div class="goals"><b>학습 목표</b><ul><li>정점, 간선, 경로, 사이클, 연결성을 설명한다.</li><li>인접 행렬과 인접 리스트를 그림과 연결한다.</li><li>BFS(너비 우선)와 DFS(깊이 우선)의 탐색 순서를 비교한다.</li></ul></div>
+<div class="grid2"><div class="tile"><strong>무방향 그래프</strong><p>1—2와 같이 양쪽으로 이동할 수 있는 연결입니다. 이번 실습은 무방향·무가중치 그래프입니다.</p></div><div class="tile"><strong>방향 그래프</strong><p>1 → 2처럼 방향이 있는 연결입니다. 1에서 2로 갈 수 있어도 역방향은 별도 간선이 있어야 합니다.</p></div></div>
+<div class="table-scroll"><table><thead><tr><th>용어</th><th>의미</th></tr></thead><tbody><tr><td>정점(vertex)</td><td>그래프의 대상 하나. 예: 도시, 사람, 칸.</td></tr><tr><td>간선(edge)</td><td>두 정점을 연결하는 관계.</td></tr><tr><td>경로(path)</td><td>간선을 따라 정점들을 연결한 순서. 단순 경로는 같은 정점을 반복하지 않습니다.</td></tr><tr><td>사이클(cycle)</td><td>출발점으로 돌아오는 닫힌 연결. 단순 사이클은 시작점 이외의 정점을 반복하지 않습니다.</td></tr><tr><td>연결성</td><td>무방향 그래프에서 임의의 두 정점 사이에 경로가 있으면 연결된 그래프입니다.</td></tr></tbody></table></div>
+<div class="lab">
+  <span class="lab-label">실험 7</span>
+  <h3>간선 만들기와 그래프 표현</h3>
+  <p>서로 다른 두 정점을 연이어 클릭하면 간선이 추가되거나 삭제됩니다. 같은 정점을 선택하면 취소됩니다. 아래 행렬과 목록은 그래프를 수정할 때 즉시 변경됩니다. 탐색 실험에도 동일한 그래프가 사용됩니다.</p>
+  <div class="toolbar"><button class="btn" id="gPreset">기본 그래프</button><button class="btn" id="gTreePreset">트리 형태</button><button class="btn" id="gClear">모든 간선 삭제</button><button class="btn" id="gCancel">선택 취소</button></div>
+  <div class="diagram" id="graphEditor" aria-label="간선 편집 그래프"></div>
+  <div class="ds-summary"><div class="metric"><span>정점 수 V</span><b>6</b></div><div class="metric"><span>간선 수 E</span><b id="gEdges"></b></div><div class="metric"><span>연결 / 사이클</span><b id="gType"></b></div></div>
+  <div class="stepmsg" id="gEditMessage" role="status"></div>
+  <div class="grid2"><div class="tile"><strong>인접 행렬</strong><p><code>adj[u][v]</code>가 1이면 u와 v가 연결되어 있습니다. 무방향이므로 행렬은 대칭입니다.</p><div class="table-scroll"><table class="matrix" id="gMatrix"></table></div></div><div class="tile"><strong>인접 리스트</strong><p>정점별로 연결된 이웃 정점만 나열합니다. 작은 번호부터 정렬합니다.</p><ul id="gList" class="adj-list"></ul></div></div>
+</div>
+<div class="table-scroll"><table><thead><tr><th>표현 방법</th><th>저장 공간</th><th>두 정점의 간선 확인</th></tr></thead><tbody><tr><td>인접 행렬</td><td>O(V²)</td><td>O(1)</td></tr><tr><td>인접 리스트</td><td>O(V+E) (무방향은 간선을 양쪽에 저장)</td><td>일반적인 목록 순회 시 O(해당 정점의 차수)</td></tr></tbody></table></div>
+<h3>BFS와 DFS는 어떻게 다를까?</h3>
+<div class="grid2"><div class="tile"><strong>BFS · 너비 우선 탐색</strong><p>시작점에서 가까운 정점부터 넓게 탐색합니다. 큐를 사용하고 처음 발견할 때 방문 표시를 합니다. 무가중치 그래프에서 처음 발견된 거리는 최소 간선 수입니다.</p></div><div class="tile"><strong>DFS · 깊이 우선 탐색</strong><p>갈 수 있는 이웃으로 깊게 들어가고, 더 갈 곳이 없으면 되돌아옵니다. 재귀 함수의 호출 스택 또는 명시적 스택을 사용할 수 있습니다.</p></div></div>
+<div class="lab">
+  <span class="lab-label">실험 8</span>
+  <h3>BFS / DFS 단계별 탐색 실험</h3>
+  <p>정점을 작은 번호부터 확인합니다. BFS는 큐에서 꺼낼 때 출력하고, DFS는 처음 들어갈 때 출력합니다. 편집한 그래프에서 도달할 수 있는 정점만 탐색합니다.</p>
+  <div class="toolbar"><div class="field"><label for="gStart">시작 정점</label><select id="gStart"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div><button class="btn" data-graph-mode="bfs">BFS (큐)</button><button class="btn" data-graph-mode="dfs">DFS (재귀)</button><button class="btn" id="gwReset">처음부터</button></div>
+  <div id="graphWalk" class="diagram" aria-label="탐색 그래프 상태"></div>
+  <div class="legend"><span><i class="current"></i>이번 단계의 정점</span><span><i class="frontier"></i>발견됨·큐 대기 또는 DFS 호출 경로</span><span><i class="visited"></i>BFS에서 출력됨 / DFS에서 호출 종료</span></div>
+  <div class="ds-summary"><div class="metric full"><span id="gwStructureLabel">큐 (front → back)</span><div class="orderstrip" id="gwStructure" style="margin:5px 0"></div></div><div class="metric full"><span>출력 방문 순서</span><div id="gwOrder" class="orderstrip" style="margin:5px 0"></div></div><div class="metric full"><span>BFS 발견 거리 / DFS 현재 깊이</span><div id="gwDistance" class="small"></div></div></div>
+  <div class="stepbar"><button class="btn" id="gwPrev">← 이전</button><button class="btn primary" id="gwNext">다음 단계 →</button><button class="btn" id="gwAuto">자동 재생</button><button class="btn" id="gwEnd">끝까지</button><span id="gwProgress" class="stepcount"></span></div>
+  <div class="stepmsg" id="gwMessage" role="status"></div>
+</div>
+<h3>BFS와 DFS의 공통 핵심: 방문 표시</h3><p>트리와 달리 그래프는 1 → 2 → 5 → 3 → 1처럼 사이클이 있을 수 있습니다. 방문 여부를 저장하지 않으면 같은 정점을 반복해서 방문할 수 있습니다. BFS는 큐에 넣는 순간, DFS는 정점에 처음 진입하는 순간 방문 표시를 합니다.</p>
+<div class="codebar"><span>예제 6 · 인접 행렬과 BFS / DFS (C++17)</span><button class="btn copy" data-code="codeGraph">복사</button></div>
+<pre id="codeGraph">#include &lt;iostream&gt;
+#include &lt;queue&gt;
+using namespace std;
+
+const int N = 6;
+int adj[N+1][N+1] = {};
+bool visited[N+1] = {};
+
+void addEdge(int u, int v) {
+    adj[u][v] = adj[v][u] = 1;
+}
+void bfs(int start) {
+    bool seen[N+1] = {};
+    queue&lt;int&gt; q;
+    seen[start] = true;
+    q.push(start);
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        cout &lt;&lt; u &lt;&lt; ' ';
+        for (int v = 1; v &lt;= N; v++) {
+            if (adj[u][v] &amp;&amp; !seen[v]) {
+                seen[v] = true;
+                q.push(v);
+            }
+        }
+    }
+}
+void dfs(int u) {
+    visited[u] = true;
+    cout &lt;&lt; u &lt;&lt; ' ';
+    for (int v = 1; v &lt;= N; v++) {
+        if (adj[u][v] &amp;&amp; !visited[v])
+            dfs(v);
+    }
+}
+int main() {
+    addEdge(1,2); addEdge(1,3); addEdge(2,4);
+    addEdge(2,5); addEdge(3,5); addEdge(4,6);
+    addEdge(5,6);
+    bfs(1); cout &lt;&lt; '\n';
+    dfs(1); cout &lt;&lt; '\n';
+    return 0;
+}</pre>
+<p><b>기본 그래프 출력:</b> BFS: <code>1 2 3 4 5 6</code> / DFS: <code>1 2 4 6 5 3</code>.</p>
+<div class="callout good"><b>시간복잡도:</b> 위처럼 인접 행렬을 사용하면 각 정점에서 최대 V개의 후보를 확인하므로 최악 O(V²)입니다. 인접 리스트를 사용하면 방문한 정점과 간선을 따라가므로 전체 그래프 탐색의 최악 O(V+E)입니다. 이웃을 확인하는 순서가 바뀌면 실제 방문 순서도 달라질 수 있습니다. 방문 순서는 전체 처리 순서이며, 나열된 두 정점이 항상 직접 연결되어 있다는 뜻은 아닙니다.</div>
+<div class="practice"><h4>미니 문제 5</h4><p>기본 그래프에서 1번 정점부터 BFS를 하면 정점 6에 도달하기 위한 최소 간선 수는? DFS도 항상 같은 최소 거리를 찾아줄까요?</p><details><summary>풀이 확인</summary><p>1→2→4→6 또는 1→2→5→6으로 3개입니다. DFS는 깊게 들어가는 탐색이므로 일반적으로 처음 찾은 경로가 최단 경로라고 보장하지 않습니다.</p></details></div>
+</section>
+
+<section class="lesson" data-title="종합 확인 문제" data-time="105–120분">
+<div class="meta">07 · 105–120분 · 15분</div>
+<h2>정보올림피아드 입문 확인 문제</h2>
+<p class="lead">총 10문제를 모두 풀면 채점과 해설이 열립니다. 그림을 떠올리며 자료구조의 동작 규칙을 적용해 보세요.</p>
+<div id="quiz"></div>
+<div id="quizControls" class="card"><div id="quizProgress"><b>응답 0 / 10</b></div><div class="toolbar"><button id="gradeBtn" class="btn primary" disabled>모두 풀고 채점하기</button><button id="retryBtn" class="btn">다시 풀기</button></div><div id="quizScore" class="score" role="status"></div><p class="small" style="margin:6px 0 0">채점 전에는 정답과 해설이 표시되지 않습니다.</p></div>
+<div class="print-only">※ 인쇄용 문제는 화면에서 모두 응답 후 채점해야 정답이 표시됩니다.</div>
+<h3>오늘 배운 자료구조 비교</h3>
+<div class="table-scroll"><table><thead><tr><th>자료구조</th><th>특징</th><th>대표 활용</th></tr></thead><tbody><tr><td>배열</td><td>인덱스 접근 O(1), 순차 탐색 O(N)</td><td>값 저장·수정</td></tr><tr><td>스택</td><td>LIFO</td><td>괄호 검사·DFS</td></tr><tr><td>큐</td><td>FIFO</td><td>대기줄·BFS</td></tr><tr><td>트리</td><td>연결, 사이클 없음</td><td>계층·트리 순회</td></tr><tr><td>그래프</td><td>정점·간선</td><td>연결성·탐색·경로</td></tr></tbody></table></div>
+<div class="callout good"><b>다음 단계:</b> 자료구조의 규칙을 이해했으면 C++ 코드로 직접 배열 탐색, 괄호 판정, 큐 기반 BFS, 재귀 DFS를 구현해 보세요. 1회차에서 배운 비트마스킹은 방문 여부를 저장하는 다양한 방식 중 하나로 응용할 수 있습니다.</div>
+</section>
+
+<div class="footer-nav screen-only"><button class="btn" id="prevLesson">← 이전 단원</button><div class="right"><button class="btn" id="markDone">이 단원 완료</button><button class="btn primary" id="nextLesson">다음 단원 →</button></div></div>
+</main></div>
+
+<footer class="sitefoot">
+  <div class="brand">세영코딩연구소 <span>-</span> Ph.D KIM</div>
+  <p class="small" style="margin:6px 0 0">정보올림피아드 입문 2강 · 배열 · 스택 · 큐 · 트리 · 그래프 · C++17</p>
+  <div class="copyright">
+    
+  </div>
+</footer>
+
+<noscript><div class="nojs">인터랙티브 실습을 사용하려면 브라우저에서 JavaScript를 활성화해야 합니다.</div></noscript>
+</div>
+
+<script>
+"use strict";
+const $ = id=>document.getElementById(id);
+const arr=n=>Array.from({length:n},(_,i)=>i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const readInt=(id,lo,hi)=>{const v=$(id).value.trim();if(!/^[+-]?\d+$/.test(v))return null;const n=Number(v);return Number.isSafeInteger(n)&&n>=lo&&n<=hi?n:null};
+const fmt=v=>v===null||v===undefined?"없음":String(v);
+const setText=(id,value)=>{$(id).textContent=String(value)};
+const activeButton=(attr,val)=>document.querySelectorAll("["+attr+"]").forEach(b=>{const yes=b.getAttribute(attr)===val;b.classList.toggle("selected",yes);b.setAttribute("aria-pressed",String(yes))});
+
+/* ===== 코드 구문 강조 ===== */
+(function(){
+  const KW=['int','double','char','bool','string','void','long','float','short','unsigned','signed',
+            'if','else','for','while','do','switch','case','default','break','continue','return',
+            'using','namespace','include','true','false','const','struct','class'];
+  const FN=['std','cout','cin','endl','main','queue','stack','push','pop','top','front','back','empty'];
+  const re=new RegExp('(\\/\\/[^\\n]*)'+'|("(?:[^"\\\\]|\\\\.)*")'+"|('(?:[^'\\\\]|\\\\.)*')"+
+    '|\\b('+KW.join('|')+')\\b'+'|\\b('+FN.join('|')+')\\b'+'|\\b(\\d+(?:\\.\\d+)?)\\b','g');
+  const e2=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre').forEach(p=>{
+    p.innerHTML=e2(p.textContent).replace(re,(m,c,s,ch,kw,fn,num)=>
+      c?'<span class="cmt">'+c+'</span>':
+      s?'<span class="str">'+s+'</span>':
+      ch?'<span class="str">'+ch+'</span>':
+      kw?'<span class="kw">'+kw+'</span>':
+      fn?'<span class="fn">'+fn+'</span>':
+      num?'<span class="num">'+num+'</span>':m);
+  });
+})();
+
+const stepTimers={};
+function stopAuto(key){if(stepTimers[key]){clearInterval(stepTimers[key]);delete stepTimers[key]}const btn=$(key+"Auto");if(btn)btn.textContent="자동 재생"}
+function stopAll(){Object.keys(stepTimers).forEach(stopAuto)}
+function toggleAuto(key,isEnd,next,reset){
+ if(stepTimers[key]){stopAuto(key);return}
+ if(isEnd()){if(reset)reset();else return}
+ $(key+"Auto").textContent="일시 정지";stepTimers[key]=setInterval(()=>{if(isEnd()){stopAuto(key);return}next();if(isEnd())stopAuto(key)},750);
+}
+function orderChips(id,values,highlight=-1,empty="(비어 있음)",completed=true){
+ const host=$(id);host.innerHTML=values.length?values.map((v,i)=>'<span class="orderchip '+(i===highlight?"current":completed?"done":"")+'">'+esc(v)+'</span>').join(""):'<span class="small">'+esc(empty)+'</span>';
+}
+
+const sections=[...document.querySelectorAll(".lesson")],nav=$("nav");let current=0,done=new Set();
+const storageKey="scm_olymp_ds_2_v1";
+try{const save=JSON.parse(localStorage.getItem(storageKey)||"{}");if(Array.isArray(save.done))done=new Set(save.done.filter(x=>Number.isInteger(x)&&x>=0&&x<sections.length));if(Number.isInteger(save.current)&&save.current>=0&&save.current<sections.length)current=save.current;}catch{}
+function saveCourse(){try{localStorage.setItem(storageKey,JSON.stringify({current,done:[...done]}));}catch{}}
+function renderDiagrams(){if(current===4){renderTreeInfo();renderTreeWalk()}if(current===5){renderGraphEditor();renderGraphWalk()}}
+function showLesson(index,scroll=true){stopAll();current=Math.min(sections.length-1,Math.max(0,index));sections.forEach((s,i)=>s.classList.toggle("active",i===current));nav.innerHTML=sections.map((s,i)=>'<button type="button" class="nav-btn '+(i===current?"active":"")+'" data-lesson="'+i+'" '+(i===current?'aria-current="page"':'')+'><span class="nav-index">'+String(i+1).padStart(2,"0")+'</span><span class="nav-label">'+esc(s.dataset.title)+'<small>'+esc(s.dataset.time)+'</small></span><span class="nav-check">'+(done.has(i)?"✓":"")+'</span></button>').join("");nav.querySelectorAll("button").forEach(b=>b.onclick=()=>showLesson(Number(b.dataset.lesson)));
+setText("progressText","학습 완료 "+done.size+" / "+sections.length+"단계");$("progressBar").style.width=(done.size/sections.length*100)+"%";$("prevLesson").disabled=current===0;$("nextLesson").disabled=current===sections.length-1;setText("markDone",done.has(current)?"✓ 완료됨 (취소)":"이 단원 완료");saveCourse();renderDiagrams();
+if(scroll)sections[current].scrollIntoView({behavior:"auto",block:"start"})}
+$("prevLesson").onclick=()=>showLesson(current-1);$("nextLesson").onclick=()=>showLesson(current+1);$("markDone").onclick=()=>{done.has(current)?done.delete(current):done.add(current);showLesson(current,false)};
+$("resetCourse").onclick=()=>{if(confirm("진도 기록을 모두 지울까요?")){done.clear();showLesson(0)}};
+$("printBtn").onclick=()=>{stopAll();window.print()};
+window.addEventListener("beforeprint",()=>{stopAll();renderTreeInfo();renderTreeWalk();renderGraphEditor();renderGraphWalk()});
+window.addEventListener("afterprint",renderDiagrams);
+/* resize 는 디바운스해서 다이어그램을 과도하게 다시 그리지 않는다 */
+let resizeTimer=null;
+window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderDiagrams,160)});
+document.querySelectorAll(".copy").forEach(b=>b.onclick=async()=>{const txt=$(b.dataset.code).textContent;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{const t=document.createElement("textarea");t.value=txt;document.body.append(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw Error("copy");}b.textContent="복사 완료";setTimeout(()=>b.textContent="복사",1400);}catch{b.textContent="코드를 선택해 복사"}});
+
+/* ===== 배열 ===== */
+let a=[4,7,2,9,5], arFrames=[], arPos=0, arMessage="";
+function arrayFrame(cells,n,work,msg,hot=[],good=[]){return {cells:cells.slice(),n,work,msg,hot:hot.slice(),good:good.slice()}}
+function padded(data){return [...data,...Array(8-data.length).fill(null)]}
+function startArray(action){
+ if(arPos<arFrames.length-1)return;
+ stopAuto("ar");const idx=readInt("arIndex",0,7),value=readInt("arValue",-99,999),n=a.length,cells=padded(a);
+ let frames=[arrayFrame(cells,n,0,"작업 전 배열 상태입니다.")],final=a.slice(),work=0;
+ const fail=msg=>{arMessage=msg;renderArray();return false};
+ if((action==="read"||action==="write"||action==="delete")&&(idx===null||idx>=n))return fail(n===0?"배열이 비어 있습니다. 먼저 삽입하세요.":"사용 중인 인덱스 0~"+(n-1)+"만 접근할 수 있습니다.");
+ if(action==="insert"&&(idx===null||idx>n))return fail("삽입 위치는 0~"+n+" 사이여야 합니다. (용량 8칸)");
+ if(["write","insert","find"].includes(action)&&value===null)return fail("-99~999 사이의 정수를 입력하세요.");
+ if(action==="insert"&&n===8)return fail("배열의 공간이 꽉 찼습니다. 먼저 원소를 삭제하세요.");
+ arMessage="";
+ if(action==="read"){frames.push(arrayFrame(cells,n,1,"a["+idx+"] = "+a[idx]+" · 인덱스를 알면 한 칸에 바로 접근합니다.",[idx],[idx]));}
+ if(action==="write"){const old=cells[idx];cells[idx]=value;final[idx]=value;frames.push(arrayFrame(cells,n,1,"a["+idx+"] : "+old+" → "+value+"로 수정했습니다.",[idx],[idx]));}
+ if(action==="find"){let found=-1;for(let i=0;i<n;i++){work++;const yes=a[i]===value;frames.push(arrayFrame(cells,n,work,"a["+i+"] = "+a[i]+"와 "+value+" 비교: "+(yes?"같습니다.":"다릅니다. 다음 칸으로 이동합니다."),[i],yes?[i]:[]));if(yes){found=i;break}}
+ frames.push(arrayFrame(cells,n,work,found>=0?"탐색 성공! 인덱스 = "+found+", 비교 횟수 "+work+"회.":"탐색 종료: 해당 값이 없습니다. 반환값 -1, 비교 횟수 "+work+"회.",found>=0?[found]:[],found>=0?[found]:[]));}
+ if(action==="insert"){for(let i=n;i>idx;i--){cells[i]=cells[i-1];work++;frames.push(arrayFrame(cells,n,work,"a["+i+"] = a["+(i-1)+"] · "+cells[i]+"을 한 칸 오른쪽으로 복사합니다. (이동 중 중복값이 보일 수 있습니다.)",[i-1,i],[i]));}
+ cells[idx]=value;work++;final.splice(idx,0,value);frames.push(arrayFrame(cells,n+1,work,"a["+idx+"]에 "+value+"을 넣었습니다. 사용 중인 원소 수는 "+(n+1)+"개가 되었습니다.",[idx],[idx]));}
+ if(action==="delete"){const old=a[idx];for(let i=idx;i<n-1;i++){cells[i]=cells[i+1];work++;frames.push(arrayFrame(cells,n,work,"a["+i+"] = a["+(i+1)+"] · "+cells[i]+"를 왼쪽으로 복사합니다.",[i,i+1],[i]));}
+ cells[n-1]=null;final.splice(idx,1);frames.push(arrayFrame(cells,n-1,work,old+" 삭제 완료. 사용 중인 원소 수는 "+(n-1)+"개가 되었습니다. 마지막 빈 칸 표시는 논리적인 삭제입니다.",[n-1]));}
+ a=final;arFrames=frames;arPos=(action==="read"||action==="write")?frames.length-1:0;renderArray();
+}
+function renderArray(){const f=arFrames[arPos]||arrayFrame(padded(a),a.length,0,"칸을 누르거나 인덱스를 입력하여 작업을 시작하세요.");
+ const host=$("arrayCells");const selected=readInt("arIndex",0,7);host.innerHTML=f.cells.map((v,i)=>'<button type="button" class="array-cell '+(v===null?"empty ":"")+(f.hot.includes(i)||(!arFrames.length&&selected===i)?"hot ":"")+(f.good.includes(i)?"goodcell":"")+'" data-array-i="'+i+'" aria-label="'+i+'번 칸 '+esc(v===null?"비어 있음":v)+'"><span class="cell-index">['+i+']</span><span class="cell-value">'+esc(v===null?"—":v)+'</span><span class="cell-state">'+(f.hot.includes(i)?"확인 / 이동":v===null?"남는 공간":"")+'</span></button>').join("");
+ host.querySelectorAll("button").forEach(b=>b.onclick=()=>{$("arIndex").value=b.dataset.arrayI;arMessage="";renderArray();host.querySelector('[data-array-i="'+b.dataset.arrayI+'"]')?.focus({preventScroll:true})});
+ setText("arSize",f.n);setText("arCount",f.work);setText("arMessage",arMessage||f.msg);setText("arProgress",arFrames.length?(arPos+1)+" / "+arFrames.length+"단계":"준비");
+ const busy=arPos<arFrames.length-1;["arRead","arWrite","arFind","arInsert","arDelete"].forEach(x=>$(x).disabled=busy);$("arPrev").disabled=arPos===0;$("arNext").disabled=!busy;$("arFinish").disabled=!busy;$("arAuto").disabled=arFrames.length<=1;
+}
+function arMove(delta){arPos=Math.max(0,Math.min(arFrames.length-1,arPos+delta));arMessage="";renderArray()}
+$("arIndex").oninput=()=>{arMessage="";renderArray()};
+[["Read","read"],["Write","write"],["Find","find"],["Insert","insert"],["Delete","delete"]].forEach(([id,action])=>$("ar"+id).onclick=()=>startArray(action));
+$("arPrev").onclick=()=>{stopAuto("ar");arMove(-1)};$("arNext").onclick=()=>{stopAuto("ar");arMove(1)};$("arFinish").onclick=()=>{stopAuto("ar");arMove(arFrames.length)};$("arAuto").onclick=()=>toggleAuto("ar",()=>arPos>=arFrames.length-1,()=>arMove(1),()=>{arPos=0;renderArray()});
+$("arReset").onclick=()=>{stopAuto("ar");a=[4,7,2,9,5];arFrames=[];arPos=0;arMessage="";$("arIndex").value=2;$("arValue").value=7;renderArray()};
+
+/* ===== 스택 / 큐 ===== */
+let stack=[10,20],queue=[10,20],stLog=[],qLog=[],stMsg="20이 가장 위에 있습니다. push(30)을 해 보세요.",qMsg="10이 front, 20이 back입니다. push(30)을 해 보세요.";
+function history(id,logs){setText(id,logs.length?logs.slice(-5).join("\n"):"최근 연산 기록이 여기에 표시됩니다.")}
+function renderStack(){const host=$("stackCells");host.innerHTML=arr(6).reverse().map(i=>'<div class="stack-row '+(i>=stack.length?"empty":i===stack.length-1?"top":"")+'"><span>'+esc(i<stack.length?stack[i]:"—")+'</span><span class="tag">'+(i===stack.length-1?"TOP":i>=stack.length?"빈 공간":"")+'</span></div>').join("");setText("stTopValue",fmt(stack.at(-1)));setText("stSize",stack.length);setText("stMessage",stMsg);history("stHistory",stLog)}
+function renderQueue(){const host=$("queueCells");host.innerHTML=arr(6).map(i=>'<div class="queue-cell '+(i>=queue.length?"empty":i===0?"hot":"")+'"><span class="cell-index">'+(i===0&&queue.length?"front":"순서 "+(i+1))+'</span><span class="cell-value">'+esc(i<queue.length?queue[i]:"—")+'</span><span class="cell-state">'+(i===queue.length-1?"back":"")+'</span></div>').join("");setText("qFrontValue",fmt(queue[0]));setText("qBackValue",fmt(queue.at(-1)));setText("qSize",queue.length);setText("qMessage",qMsg);history("qHistory",qLog)}
+function record(kind,msg){if(kind==="st"){stMsg=msg;stLog.push(msg);renderStack()}else{qMsg=msg;qLog.push(msg);renderQueue()}}
+function pushDS(k){const data=k==="st"?stack:queue,v=readInt(k+"Value",-99,999);if(v===null){record(k,"-99~999 사이 정수를 입력하세요.");return}if(data.length>=6){record(k,"실습 용량 6개가 가득 찼습니다.");return}data.push(v);record(k,"push("+v+") · "+(k==="st"?"맨 위":"맨 뒤")+"에 "+v+"를 넣었습니다.")}
+$("stPush").onclick=()=>pushDS("st");$("qPush").onclick=()=>pushDS("q");
+$("stPop").onclick=()=>{if(!stack.length){record("st","빈 스택입니다. pop()을 실행할 수 없습니다.");return}const v=stack.pop();record("st","pop() · 가장 나중에 쌓은 "+v+"를 제거했습니다.")};
+$("qPop").onclick=()=>{if(!queue.length){record("q","빈 큐입니다. pop()을 실행할 수 없습니다.");return}const v=queue.shift();record("q","pop() · 가장 먼저 들어온 "+v+"를 제거했습니다.")};
+$("stTop").onclick=()=>record("st",stack.length?"top() = "+stack.at(-1)+" · 제거하지 않고 확인했습니다.":"빈 스택에서는 top()을 호출하지 않습니다.");
+$("qFront").onclick=()=>record("q",queue.length?"front() = "+queue[0]+" · 제거하지 않고 확인했습니다.":"빈 큐에서는 front()를 호출하지 않습니다.");
+$("stReset").onclick=()=>{stack=[10,20];stMsg="20이 가장 위에 있습니다.";stLog=[];$("stValue").value=30;renderStack()};
+$("qReset").onclick=()=>{queue=[10,20];qMsg="10이 front, 20이 back입니다.";qLog=[];$("qValue").value=30;renderQueue()};
+$("stEmpty").onclick=()=>{stack=[];record("st","스택을 비웠습니다.")};$("qEmpty").onclick=()=>{queue=[];record("q","큐를 비웠습니다.")};
+
+/* ===== 괄호 검사 ===== */
+let parenText="",parenFrames=[],parenPos=0;
+function makeParenSteps(text){const st=[],frames=[{at:-1,stack:[],msg:"빈 스택에서 시작합니다.",state:""}],pairs={")":"(","]":"[","}":"{"};
+ if(!/^[()[\]{}]*$/.test(text)||text.length>30)return [{at:-1,stack:[],msg:"괄호 ()[]{}만 30자 이내로 입력하세요.",state:"error"}];
+ for(let i=0;i<text.length;i++){const c=text[i];if("([{".includes(c)){st.push(c);frames.push({at:i,stack:st.slice(),msg:c+" : 여는 괄호이므로 push합니다.",state:""})}
+ else if(!st.length||st.at(-1)!==pairs[c]){frames.push({at:i,stack:st.slice(),msg:c+" : "+(st.length?"top이 "+st.at(-1)+"이므로 괄호의 종류가 맞지 않습니다.":"짝이 되는 여는 괄호가 없습니다.")+" → 올바르지 않은 괄호",state:"error"});return frames}
+ else{const old=st.pop();frames.push({at:i,stack:st.slice(),msg:old+"와 "+c+"가 짝을 이룹니다. pop합니다.",state:""})}}
+ frames.push({at:text.length,stack:st.slice(),msg:st.length?"문자열 끝에 여는 괄호가 남아 있습니다. → 올바르지 않은 괄호":"모두 확인했으며 스택이 비었습니다. → 올바른 괄호",state:st.length?"error":"success"});return frames;
+}
+function renderParen(){const f=parenFrames[parenPos];$("parenChars").innerHTML=parenText.length?[...parenText].map((c,i)=>'<span class="orderchip '+(i===f.at?"current":i<f.at?"done":"")+'">'+esc(c)+'</span>').join(""):'<span class="small">(빈 문자열)</span>';orderChips("parenStack",f.stack,f.stack.length-1);setText("parenMessage",f.msg);setText("parenProgress",(parenPos+1)+" / "+parenFrames.length+"단계");$("parenPrev").disabled=parenPos===0;$("parenNext").disabled=parenPos===parenFrames.length-1;$("parenEnd").disabled=$("parenNext").disabled;}
+function parenStart(){parenText=$("parenInput").value;parenFrames=makeParenSteps(parenText);parenPos=0;renderParen()}
+$("parenStart").onclick=parenStart;$("parenBad").onclick=()=>{$("parenInput").value="([)]";parenStart()};$("parenPrev").onclick=()=>{parenPos=Math.max(0,parenPos-1);renderParen()};$("parenNext").onclick=()=>{parenPos=Math.min(parenFrames.length-1,parenPos+1);renderParen()};$("parenEnd").onclick=()=>{parenPos=parenFrames.length-1;renderParen()};
+
+/* ===== 다이어그램 ===== */
+function drawDiagram(id,positions,edges,opts={}){const host=$(id);const oldFocus=document.activeElement?.dataset?.node;const hadFocus=document.activeElement?.parentElement===host;
+ const width=host.clientWidth||700,height=host.clientHeight||(id.includes("tree")?400:390);host.innerHTML="";
+ edges.forEach(([u,v])=>{const [x1,y1]=positions[u],[x2,y2]=positions[v],dx=(x2-x1)*width/100,dy=(y2-y1)*height/100;const e=document.createElement("div");e.className="edge "+(opts.edgeClass?opts.edgeClass(u,v):"");e.style.left=x1+"%";e.style.top=y1+"%";e.style.width=Math.hypot(dx,dy)+"px";e.style.transform="translateY(-50%) rotate("+Math.atan2(dy,dx)*180/Math.PI+"deg)";host.append(e)});
+ Object.keys(positions).map(Number).forEach(u=>{const [x,y]=positions[u],el=document.createElement(opts.onNode?"button":"div");if(opts.onNode){el.type="button";el.onclick=()=>opts.onNode(u);el.setAttribute("aria-label",u+"번 노드 선택")}el.className="node "+(opts.nodeClass?opts.nodeClass(u):"");el.dataset.node=u;el.style.left=x+"%";el.style.top=y+"%";el.textContent=u;host.append(el)});
+ if(hadFocus&&oldFocus)host.querySelector('[data-node="'+oldFocus+'"]')?.focus({preventScroll:true});
+}
+
+/* ===== 트리 ===== */
+const left=[0,2,4,0,0,7,0,0],right=[0,3,5,6,0,0,0,0],parent=[0,0,1,1,2,2,3,5];
+const tpos={1:[50,11],2:[25,34],3:[75,34],4:[11,59],5:[40,59],6:[89,59],7:[29,85]},tedges=[];
+for(let u=1;u<=7;u++){if(left[u])tedges.push([u,left[u]]);if(right[u])tedges.push([u,right[u]])}
+let tSelected=2;
+function depth(u){let d=0;while(parent[u]){u=parent[u];d++}return d}
+function subtree(u){return u?1+subtree(left[u])+subtree(right[u]):0}
+function rootPath(u){let p=[u];while(parent[u]){u=parent[u];p.unshift(u)}return p}
+function renderTreeInfo(){const u=tSelected,p=rootPath(u),pathEdges=p.slice(1).map((v,i)=>p[i]+"-"+v);drawDiagram("treeDiagram",tpos,tedges,{onNode:v=>{tSelected=v;renderTreeInfo()},nodeClass:v=>v===u?"current":v===parent[u]||v===left[u]||v===right[u]?"relation":p.includes(v)?"selected":"",edgeClass:(x,y)=>pathEdges.includes(x+"-"+y)?"path":""});
+ setText("treeSelected",u);setText("treeParent",parent[u]||"없음");setText("treeChildren",(left[u]||"—")+" / "+(right[u]||"—"));setText("treeDepth",depth(u));setText("treeSize",subtree(u)+"개");setText("treeType",u===1?"루트":!left[u]&&!right[u]?"리프":"내부 노드");setText("treeInfo","루트에서 "+u+"번까지: "+p.join(" → ")+" (간선 "+depth(u)+"개). "+u+"번을 포함한 부분 트리에는 "+subtree(u)+"개의 노드가 있습니다.")}
+function getTreeOrder(mode){const out=[];if(mode==="level"){const q=[1];while(q.length){const u=q.shift();out.push(u);if(left[u])q.push(left[u]);if(right[u])q.push(right[u])}return out}function rec(u){if(!u)return;if(mode==="pre")out.push(u);rec(left[u]);if(mode==="in")out.push(u);rec(right[u]);if(mode==="post")out.push(u)}rec(1);return out}
+let twMode="pre",twOrder=getTreeOrder(twMode),twPos=0;
+const twLabels={pre:"전위 순회: 나 → 왼쪽 → 오른쪽",in:"중위 순회: 왼쪽 → 나 → 오른쪽",post:"후위 순회: 왼쪽 → 오른쪽 → 나",level:"레벨 순회: 낮은 깊이부터 왼쪽 → 오른쪽"};
+function renderTreeWalk(){const visited=twOrder.slice(0,twPos),u=visited.at(-1),p=u?rootPath(u):[];activeButton("data-tree-mode",twMode);drawDiagram("treeWalkDiagram",tpos,tedges,{nodeClass:v=>v===u?"current":visited.includes(v)?"visited":"",edgeClass:(x,y)=>p.includes(x)&&p.includes(y)?"path":""});orderChips("treeWalkOrder",visited,visited.length-1,"아직 기록한 노드가 없습니다.");setText("twProgress",twPos+" / 7개 기록");setText("twMessage",twPos===0?twLabels[twMode]+". 다음 방문을 눌러 시작하세요.":twPos===7?twLabels[twMode]+" · 7개 노드를 모두 기록했습니다.":twLabels[twMode]+" · "+u+"번 노드를 "+twPos+"번째로 기록했습니다.");$("twPrev").disabled=twPos===0;$("twNext").disabled=twPos===7;$("twEnd").disabled=twPos===7}
+function twMove(d){twPos=Math.max(0,Math.min(7,twPos+d));renderTreeWalk()}
+document.querySelectorAll("[data-tree-mode]").forEach(b=>b.onclick=()=>{stopAuto("tw");twMode=b.dataset.treeMode;twOrder=getTreeOrder(twMode);twPos=0;renderTreeWalk()});
+$("twPrev").onclick=()=>{stopAuto("tw");twMove(-1)};$("twNext").onclick=()=>{stopAuto("tw");twMove(1)};$("twEnd").onclick=()=>{stopAuto("tw");twMove(7)};$("twReset").onclick=()=>{stopAuto("tw");twMove(-7)};$("twAuto").onclick=()=>toggleAuto("tw",()=>twPos===7,()=>twMove(1),()=>twMove(-7));
+
+/* ===== 그래프 ===== */
+const V=6,gpos={1:[10,28],2:[36,14],3:[31,75],4:[65,14],5:[64,75],6:[89,46]},defaultEdges=[[1,2],[1,3],[2,4],[2,5],[3,5],[4,6],[5,6]],treePreset=[[1,2],[1,3],[2,4],[2,5],[4,6]];
+const eKey=(u,v)=>Math.min(u,v)+"-"+Math.max(u,v);
+let graphEdges=new Set(defaultEdges.map(([u,v])=>eKey(u,v))),gEndpoint=null,gEditMsg="두 정점을 선택해 간선을 추가하거나 삭제해 보세요.",gMode="bfs",gSteps=[],gPos=0;
+function edgeList(){return [...graphEdges].map(s=>s.split("-").map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1])}
+function neighbors(u){return arr(V).map(i=>i+1).filter(v=>v!==u&&graphEdges.has(eKey(u,v)))}
+function components(){const seen=new Set();let c=0;for(let u=1;u<=V;u++){if(seen.has(u))continue;c++;const q=[u];seen.add(u);while(q.length){const x=q.shift();neighbors(x).forEach(v=>{if(!seen.has(v)){seen.add(v);q.push(v)}})}}return c}
+function setGraph(edges,msg){graphEdges=new Set(edges.map(([u,v])=>eKey(u,v)));gEndpoint=null;gEditMsg=msg;renderGraphEditor();restartGraphWalk()}
+function clickGraphNode(u){if(gEndpoint===null){gEndpoint=u;gEditMsg=u+"번 정점을 선택했습니다. 다른 정점을 클릭하세요.";renderGraphEditor();return}
+ if(u===gEndpoint){gEndpoint=null;gEditMsg="선택을 취소했습니다.";renderGraphEditor();return}
+ const old=gEndpoint,key=eKey(old,u);if(graphEdges.has(key)){graphEdges.delete(key);gEditMsg=old+"—"+u+" 간선을 삭제했습니다."}else{graphEdges.add(key);gEditMsg=old+"—"+u+" 간선을 추가했습니다."}gEndpoint=null;renderGraphEditor();restartGraphWalk();}
+function renderGraphEditor(){drawDiagram("graphEditor",gpos,edgeList(),{onNode:clickGraphNode,nodeClass:u=>u===gEndpoint?"endpoint":""});const c=components(),hasCycle=graphEdges.size>V-c;setText("gEdges",graphEdges.size);setText("gType",(c===1?"연결":"분리 "+c+"개")+" · "+(hasCycle?"사이클 있음":"사이클 없음"));setText("gEditMessage",gEditMsg);
+ const nodes=arr(V).map(i=>i+1);$("gMatrix").innerHTML='<thead><tr><th>↔</th>'+nodes.map(u=>'<th>'+u+'</th>').join("")+'</tr></thead><tbody>'+nodes.map(u=>'<tr><th>'+u+'</th>'+nodes.map(v=>{const yes=graphEdges.has(eKey(u,v));return '<td class="'+(u===v?"diag":yes?"one":"zero")+'">'+(yes?1:0)+'</td>'}).join("")+'</tr>').join("")+'</tbody>';
+ $("gList").innerHTML=nodes.map(u=>'<li><b>'+u+' :</b>'+ (neighbors(u).length?neighbors(u).map(v=>'<span class="mini-node">'+v+'</span>').join(""):'<span class="small">(이웃 없음)</span>')+'</li>').join("");
+}
+$("gPreset").onclick=()=>setGraph(defaultEdges,"기본 그래프를 불러왔습니다.");$("gTreePreset").onclick=()=>setGraph(treePreset,"정점 6개, 간선 5개의 연결된 트리 형태입니다.");$("gClear").onclick=()=>setGraph([],"모든 간선을 삭제했습니다. 이제 각 정점은 고립된 상태입니다.");$("gCancel").onclick=()=>{gEndpoint=null;gEditMsg="정점 선택을 취소했습니다.";renderGraphEditor()};
+function makeGraphSteps(mode,start){const steps=[],seen=new Set(),done=new Set(),structure=[],order=[],dist={};const snapshot=(msg,u=null,edge=null)=>steps.push({msg,u,edge,seen:[...seen],done:[...done],structure:structure.slice(),order:order.slice(),dist:{...dist}});
+ snapshot(mode==="bfs"?"빈 큐로 탐색 준비. 시작 정점을 먼저 발견합니다.":"빈 호출 경로에서 탐색 준비. 시작 정점에 진입합니다.");
+ if(mode==="bfs"){seen.add(start);dist[start]=0;structure.push(start);snapshot(start+"번을 발견하여 거리 0을 기록하고 큐에 넣습니다.",start);
+ while(structure.length){const u=structure.shift();order.push(u);done.add(u);snapshot("큐 맨 앞 "+u+"번을 꺼내 출력합니다. 이웃을 작은 번호부터 확인합니다.",u);
+ for(const v of neighbors(u)){if(!seen.has(v)){seen.add(v);dist[v]=dist[u]+1;structure.push(v);snapshot(u+"번의 미방문 이웃 "+v+"번을 발견합니다. 거리 "+dist[v]+"를 기록하고 큐 뒤에 넣습니다.",v,[u,v]);}else{snapshot(u+"—"+v+" : "+v+"번은 이미 발견되어 다시 넣지 않습니다.",u,[u,v]);}}
+ }
+ }else{function rec(u,d,p){seen.add(u);dist[u]=d;structure.push(u);order.push(u);snapshot(u+"번에 진입합니다. 방문 표시하고 출력한 뒤 작은 번호 이웃부터 깊게 들어갑니다.",u,p?[p,u]:null);
+ for(const v of neighbors(u)){if(!seen.has(v)){snapshot(u+"번에서 미방문 이웃 "+v+"번으로 이동합니다.",u,[u,v]);rec(v,d+1,u);}else{snapshot(u+"—"+v+" : "+v+"번은 이미 방문한 곳이므로 건너뜁니다.",u,[u,v]);}}
+ structure.pop();done.add(u);snapshot(u+"번에서 더 탐색할 이웃이 없습니다. 호출을 종료하고 "+(structure.length?structure.at(-1)+"번으로 돌아갑니다.":"탐색을 마칩니다."),u);}
+ rec(start,0,null);}
+ snapshot("탐색 완료! 시작점에서 도달 가능한 정점 "+seen.size+"개를 방문했습니다."+(seen.size<V?" 나머지 "+(V-seen.size)+"개는 시작점에서 갈 수 없습니다.":" 모든 정점에 도달했습니다."));
+ return steps;
+}
+function restartGraphWalk(){stopAuto("gw");gPos=0;gSteps=makeGraphSteps(gMode,Number($("gStart").value)||1);renderGraphWalk()}
+function renderGraphWalk(){if(!gSteps.length)return;const f=gSteps[gPos];activeButton("data-graph-mode",gMode);drawDiagram("graphWalk",gpos,edgeList(),{nodeClass:u=>f.u===u?"current":f.structure.includes(u)?"frontier":f.done.includes(u)?"visited":f.seen.includes(u)?"frontier":"",edgeClass:(u,v)=>f.edge&&eKey(u,v)===eKey(...f.edge)?"active":""});setText("gwStructureLabel",gMode==="bfs"?"큐 (front → back)":"재귀 호출 경로 (루트 호출 → 현재 호출)");orderChips("gwStructure",f.structure,-1,gMode==="bfs"?"큐가 비어 있음":"호출 경로가 비어 있음",false);orderChips("gwOrder",f.order,f.order.length-1,"아직 출력한 정점이 없습니다.");setText("gwDistance",gMode==="bfs"?arr(V).map(i=>(i+1)+": "+(f.dist[i+1]===undefined?"—":f.dist[i+1])).join("   ·   "):f.structure.length?"현재 호출 스택 깊이(간선): "+(f.structure.length-1):"현재 호출 없음 (처음 또는 종료)");setText("gwProgress",(gPos+1)+" / "+gSteps.length+"단계");setText("gwMessage",f.msg);$("gwPrev").disabled=gPos===0;$("gwNext").disabled=gPos===gSteps.length-1;$("gwEnd").disabled=$("gwNext").disabled}
+function gwMove(d){gPos=Math.max(0,Math.min(gSteps.length-1,gPos+d));renderGraphWalk()}
+document.querySelectorAll("[data-graph-mode]").forEach(b=>b.onclick=()=>{gMode=b.dataset.graphMode;restartGraphWalk()});$("gStart").onchange=restartGraphWalk;$("gwReset").onclick=restartGraphWalk;$("gwPrev").onclick=()=>{stopAuto("gw");gwMove(-1)};$("gwNext").onclick=()=>{stopAuto("gw");gwMove(1)};$("gwEnd").onclick=()=>{stopAuto("gw");gwMove(gSteps.length)};$("gwAuto").onclick=()=>toggleAuto("gw",()=>gPos===gSteps.length-1,()=>gwMove(1),()=>gwMove(-gSteps.length));
+
+/* ===== 확인 문제 ===== */
+const questions=[
+{q:"1. C++ 배열 int a[5]의 유효한 인덱스 범위는?",opts:["1~5","0~4","0~5","1~4"],a:1,why:"인덱스는 0부터 시작하므로 0,1,2,3,4가 유효합니다."},
+{q:"2. 배열 {4, 7, 2, 9}를 처음부터 순차 탐색할 때 값 2를 발견하기까지 비교 횟수는?",opts:["1회","2회","3회","4회"],a:2,why:"4,7,2를 차례로 비교하므로 3회이며 찾은 인덱스는 2입니다."},
+{q:"3. 배열의 중간 삽입 시 뒤쪽 원소를 옮겨야 한다. 최악의 시간복잡도는?",opts:["O(1)","O(N²)","O(log N)","O(N)"],a:3,why:"최악에는 기존 원소 N개를 이동해야 하므로 O(N)입니다."},
+{q:"4. 빈 스택에 1,2,3을 넣고 pop()을 한 번 실행했을 때 top은?",opts:["2","1","3","스택이 비어 있음"],a:0,why:"LIFO이므로 3이 먼저 제거되고 그 아래의 2가 top입니다."},
+{q:"5. 다음 중 올바른 괄호 문자열은?",opts:["([)]","(()","[{}]()","())("],a:2,why:"[{}]()는 괄호의 종류와 닫히는 순서가 모두 맞고 마지막에 스택이 비게 됩니다."},
+{q:"6. 빈 큐에 1,2,3을 넣고 pop()을 한 번 실행하면 front는?",opts:["3","2","1","0"],a:1,why:"FIFO이므로 1이 먼저 삭제되며 2가 front입니다."},
+{q:"7. 노드가 12개인 트리의 간선 수는?",opts:["12개","13개","24개","11개"],a:3,why:"트리는 연결되어 있고 사이클이 없으므로 간선은 N−1개, 11개입니다."},
+{q:"8. 이 수업의 트리에서 전위 순회 순서는?",opts:["1 2 4 5 7 3 6","4 2 7 5 1 3 6","4 7 5 2 6 3 1","1 2 3 4 5 6 7"],a:0,why:"전위 순회는 현재 노드 → 왼쪽 부분 트리 → 오른쪽 부분 트리입니다."},
+{q:"9. 무가중치 그래프에서 시작점부터 최소 간선 수의 거리(최단 거리)를 구할 수 있는 탐색은?",opts:["순차 탐색","후위 순회","BFS","항상 DFS"],a:2,why:"BFS는 거리 0,1,2,… 순서로 처음 발견하므로 무가중치 그래프의 최소 간선 수를 구할 수 있습니다."},
+{q:"10. 그래프에서 방문 표시를 하는 가장 중요한 이유는?",opts:["정점 번호를 바꾸기 위해","이미 방문한 정점을 반복 탐색하는 것을 방지하기 위해","간선을 모두 삭제하기 위해","배열을 정렬하기 위해"],a:1,why:"사이클이 있는 경우 방문 여부를 기록하지 않으면 같은 정점을 반복해서 처리할 수 있습니다."}
+];
+let answers=Array(questions.length).fill(null),graded=false;
+function renderQuiz(){const host=$("quiz");host.innerHTML=questions.map((q,i)=>'<div class="quizitem" data-q="'+i+'"><h4 id="qtitle'+i+'">'+esc(q.q)+'</h4><div role="group" aria-labelledby="qtitle'+i+'">'+q.opts.map((opt,j)=>'<label class="option" data-opt="'+j+'"><input type="radio" name="quiz'+i+'" value="'+j+'" '+(answers[i]===j?"checked":"")+' '+(graded?"disabled":"")+'><span>'+esc(opt)+'</span></label>').join("")+'</div><div class="feedback" id="fb'+i+'"></div></div>').join("");host.querySelectorAll("input").forEach(el=>el.onchange=()=>{answers[Number(el.name.slice(4))]=Number(el.value);updateQuiz()});updateQuiz()}
+function updateQuiz(){const n=answers.filter(a=>a!==null).length;setText("quizProgress","응답 "+n+" / "+questions.length);$("gradeBtn").disabled=n!==questions.length||graded}
+$("gradeBtn").onclick=()=>{if(answers.some(x=>x===null)||graded)return;graded=true;let score=0;questions.forEach((q,i)=>{const right=answers[i]===q.a;score+=right?1:0;const wrapper=$("quiz").querySelector('[data-q="'+i+'"]');wrapper.querySelectorAll("input").forEach(el=>el.disabled=true);wrapper.querySelector('[data-opt="'+q.a+'"]').classList.add("correct");if(!right)wrapper.querySelector('[data-opt="'+answers[i]+'"]').classList.add("incorrect");const fb=$("fb"+i);fb.className="feedback show "+(right?"ok":"no");fb.textContent=(right?"정답! ":"오답. 정답: "+q.opts[q.a]+" — ")+q.why});setText("quizScore","점수 "+score+" / "+questions.length+" ("+(score*10)+"점)");updateQuiz()};
+$("retryBtn").onclick=()=>{answers.fill(null);graded=false;setText("quizScore","");renderQuiz();$("quiz").scrollIntoView({behavior:"auto",block:"start"})};
+
+renderArray();renderStack();renderQueue();parenStart();renderTreeInfo();renderTreeWalk();renderGraphEditor();restartGraphWalk();renderQuiz();showLesson(current,false);
+</script>
+</body>
+</html>

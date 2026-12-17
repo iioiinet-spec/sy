@@ -416,7 +416,7 @@ string name  = "민준";     // 문자열 (&lt;string&gt; 필요)</pre>
   </div>
 
   <div class="card tip">
-    <p class="card-title">💡 정보올림피아드 Tip</p>
+    <p class="card-title"> 정보올림피아드 Tip</p>
     <p class="dim" style="margin:0">대회 환경의 일반적인 32비트 <code>int</code> 범위는 -2,147,483,648~2,147,483,647입니다. 큰 합계나 곱셈에는 <code>long long</code>을 고려하되, 자료형의 범위와 중간 계산도 확인해야 합니다.
     또 <code>int / int</code>는 소수점이 버려지므로(예: <code>7 / 2 = 3</code>), 평균을 구할 때는 <code>2.0</code>으로 나눠야 합니다.</p>
   </div>
@@ -692,7 +692,7 @@ if (n % 2 == 0) {
   </div>
 
   <div class="card tip">
-    <p class="card-title">💡 왜 순서가 중요한가</p>
+    <p class="card-title"> 왜 순서가 중요한가</p>
     <p class="dim" style="margin:0">만약 <code>if (score &gt;= 60)</code>을 맨 위에 쓰면, 95점도 60점 이상이므로 <b>60점 이상인 점수가 모두 D</b>가 되어버립니다.
     <b>좁은 조건(높은 점수)부터</b> 위에 두는 것이 원칙입니다.</p>
   </div>
@@ -847,7 +847,7 @@ int main() {
   </div>
 
   <div class="card tip">
-    <p class="card-title">💡 축약 연산자</p>
+    <p class="card-title"> 축약 연산자</p>
     <p class="dim" style="margin:0"><code>sum = sum + i</code> → <code>sum += i</code> 로 줄여 씁니다.
     마찬가지로 <code>-=</code>, <code>*=</code>, <code>/=</code> 도 있습니다. 대회 코드에서는 거의 축약형을 씁니다.</p>
   </div>
@@ -1019,7 +1019,7 @@ int main() {
   </div>
 
   <div class="card tip">
-    <p class="card-title">💡 왜 약수가 2개면 소수인가</p>
+    <p class="card-title"> 왜 약수가 2개면 소수인가</p>
     <p class="dim" style="margin:0">소수는 <b>1보다 큰 자연수</b> 중 양의 약수가 1과 자기 자신뿐인 수, 즉 양의 약수가 정확히 2개인 수입니다.
     1은 약수가 1개뿐이라 소수가 아닙니다. (대회에서는 소수 여부만 판정할 때는 <code>i &lt;= n / i</code>(i ≥ 2)까지만 검사하면 됩니다. 모든 약수를 구할 때는 짝이 되는 약수도 함께 처리해야 합니다.)</p>
   </div>

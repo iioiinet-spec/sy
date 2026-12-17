@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ 한 번에 끝내기 ② — 배열 · 문자열 · 함수 · 구조체</title>
+<style>
+:root{
+  --bg:#0b1220; --panel:#121c2e; --panel2:#17233a; --panel3:#0e1b31; --line:#24334f;
+  --ink:#e8eefc; --ink-dim:#9fb0cd; --ink-faint:#6d80a3;
+  --teal:#2dd4bf; --teal-deep:#1d9c8d; --blue:#60a5fa; --amber:#fbbf24;
+  --rose:#fb7185; --violet:#a78bfa; --green:#34d399;
+  --code:#0a1526;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+button:disabled{opacity:.38;cursor:not-allowed}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px 80px}
+
+/* HERO */
+header.hero{
+  background:
+    radial-gradient(1000px 420px at 12% -10%, rgba(45,212,191,.22), transparent 60%),
+    radial-gradient(900px 400px at 88% 0%, rgba(96,165,250,.18), transparent 60%),
+    linear-gradient(180deg,#0d1627,#0b1220);
+  border-bottom:1px solid var(--line); padding:54px 20px 38px;
+}
+.hero-inner{max-width:1060px;margin:0 auto}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;
+  color:var(--teal);border:1px solid rgba(45,212,191,.35);background:rgba(45,212,191,.08);
+  padding:6px 14px;border-radius:999px;font-weight:700;
+}
+h1.title{font-size:clamp(28px,5vw,45px);font-weight:900;margin:18px 0 10px;letter-spacing:-.02em;line-height:1.2}
+h1.title span{color:var(--teal)}
+.subtitle{color:var(--ink-dim);font-size:17px;max-width:700px;margin:0 0 22px}
+.badges{display:flex;flex-wrap:wrap;gap:10px}
+.badge{font-size:13px;font-weight:700;padding:7px 13px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--ink-dim)}
+.badge b{color:var(--ink)}
+
+/* NAV */
+nav.tabs{position:sticky;top:0;z-index:50;background:rgba(11,18,32,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs-inner{max-width:1060px;margin:0 auto;padding:10px 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tabs-inner::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink-dim);font-family:inherit;font-size:14px;font-weight:700;padding:9px 16px;border-radius:10px;transition:.15s;white-space:nowrap}
+.tab:hover{color:var(--ink);border-color:#36507d}
+.tab.active{background:var(--teal);color:#06211e;border-color:var(--teal)}
+
+/* SECTION */
+section.chapter{display:none;padding-top:34px}
+section.chapter.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ch-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:8px}
+.ch-num{flex:0 0 auto;width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#06211e;display:grid;place-items:center;font-weight:900;font-size:20px}
+h2.ch-title{font-size:27px;font-weight:900;margin:4px 0 2px;letter-spacing:-.01em}
+.ch-desc{color:var(--ink-dim);font-size:15px;margin:0}
+hr.rule{border:0;border-top:1px solid var(--line);margin:22px 0 26px}
+h3.sub{font-size:19px;font-weight:800;margin:36px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}
+h4.mini{font-size:16px;font-weight:800;margin:22px 0 8px}
+p{margin:10px 0}
+.dim{color:var(--ink-dim)}
+.small{font-size:13px;color:var(--ink-dim)}
+
+/* CARDS */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
+.card.tip{border-left:4px solid var(--teal)}
+.card.warn{border-left:4px solid var(--amber)}
+.card.note{border-left:4px solid var(--blue)}
+.card-title{font-weight:800;margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+.card.tip .card-title{color:var(--teal)}
+.card.warn .card-title{color:var(--amber)}
+.card.note .card-title{color:var(--blue)}
+.card ul{margin:8px 0 0;padding-left:20px}
+.card li{margin:5px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.tile strong{color:var(--teal);display:block;font-size:16px;font-weight:800;margin-bottom:3px}
+.tile p{margin:4px 0 0;font-size:14px;color:var(--ink-dim)}
+
+/* CODE */
+.mono,code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"D2Coding",monospace}
+code{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#7dd3fc;font-weight:700;font-size:.92em;overflow-wrap:anywhere}
+.codebox{background:var(--code);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:14px 0}
+.codebar{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--panel3);border-bottom:1px solid var(--line)}
+.dot{width:11px;height:11px;border-radius:50%}
+.dot.r{background:#fb7185}.dot.y{background:#fbbf24}.dot.g{background:#34d399}
+.codebar .fname{margin-left:8px;font-size:12.5px;color:var(--ink-faint)}
+pre.code{margin:0;padding:16px 18px;overflow-x:auto;font-size:14px;line-height:1.75;color:#d7e3f7;tab-size:4}
+pre.code .kw{color:#7dd3fc;font-weight:700}
+pre.code .str{color:#fcd34d}
+pre.code .cmt{color:#9fb0cd;font-style:italic}
+pre.code .num{color:#f9a8d4}
+pre.code .fn{color:var(--teal)}
+pre.code .hl{display:block;background:rgba(45,212,191,.14);border-left:3px solid var(--teal);margin-left:-18px;padding-left:15px}
+pre.code .ln{display:block}
+
+/* DEMO */
+.demo{background:var(--panel2);border:1px solid #2a4560;border-radius:14px;padding:17px 19px;margin:16px 0}
+.demo-head{font-size:13px;font-weight:800;color:var(--teal);letter-spacing:.05em;margin:0 0 12px;display:flex;align-items:center;gap:7px}
+.fields{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0;max-width:100%}
+.field label{font-size:12.5px;color:var(--ink-dim);font-weight:700}
+.field input,.field select{background:var(--code);border:1px solid var(--line);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;padding:9px 11px;border-radius:9px;width:140px}
+.field input:focus,.field select:focus{outline:none;border-color:var(--teal)}
+.btn{background:var(--teal);color:#06211e;border:none;font-family:inherit;font-weight:800;font-size:14px;padding:10px 18px;border-radius:9px;transition:.15s}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;color:var(--ink-dim);border:1px solid var(--line)}
+.btn.ghost:hover{color:var(--ink);border-color:#36507d;filter:none}
+.btn.sm{padding:7px 13px;font-size:13px}
+.console{background:#05101f;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0;min-height:52px;font-family:ui-monospace,Menlo,Consolas,"D2Coding",monospace;font-size:14px;line-height:1.7;color:#8ef7e4;white-space:pre-wrap;word-break:break-word}
+.console .ph{color:#9fb0cd}
+.slider-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.slider-row label{font-size:13px;color:var(--ink-dim);font-weight:700;min-width:62px;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:var(--line);flex:1;min-width:130px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--teal);cursor:pointer;border:3px solid #0b1220}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--teal);cursor:pointer;border:3px solid #0b1220}
+.val-chip{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;background:var(--code);border:1px solid var(--line);color:var(--teal);padding:5px 12px;border-radius:8px;font-size:14px;min-width:50px;text-align:center}
+
+/* ARRAY BOXES */
+.arrwrap{overflow-x:auto;padding:4px 0 2px}
+.arrrow{display:flex;gap:8px;justify-content:center;width:max-content;min-width:100%;padding:6px 2px}
+.cellbox{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto}
+.cellbox .boxv{
+  width:62px;height:58px;border-radius:11px;border:2px solid #2b3f5e;background:var(--code);
+  display:grid;place-items:center;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:19px;font-weight:900;color:var(--ink);transition:.14s
+}
+.cellbox .boxi{font-size:12px;font-weight:800;color:var(--ink-faint);font-family:ui-monospace,Menlo,Consolas,monospace}
+.cellbox.sel .boxv{border-color:var(--teal);background:rgba(45,212,191,.16);color:var(--teal)}
+.cellbox.sel .boxi{color:var(--teal)}
+.cellbox.cur .boxv{border-color:var(--amber);background:rgba(251,191,36,.14);color:var(--amber)}
+.cellbox.cur .boxi{color:var(--amber)}
+.cellbox.visited .boxv{border-color:var(--teal-deep);opacity:.65}
+.cellbox.char .boxv{font-size:21px;width:52px}
+.statline{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 0}
+.stat{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:14px;color:var(--ink-dim)}
+.stat b{color:var(--teal);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:900;margin-left:5px}
+
+/* GRID 2D */
+.grid2d{display:grid;gap:6px;justify-content:safe center;margin:12px 0;overflow-x:auto}
+.g2cell{width:54px;height:46px;border-radius:9px;border:2px solid #2b3f5e;background:var(--code);color:var(--ink);text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;font-weight:800}
+.g2cell:focus{outline:none;border-color:var(--teal)}
+.g2sum{width:54px;height:46px;display:grid;place-items:center;border-radius:9px;background:rgba(45,212,191,.11);border:1px dashed rgba(45,212,191,.45);color:var(--teal);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:900;font-size:15px}
+.g2lab{display:grid;place-items:center;font-size:11.5px;font-weight:800;color:var(--ink-faint);font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* MEMORY PANELS */
+.mempair{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:12px 0}
+@media(max-width:700px){.mempair{grid-template-columns:1fr}}
+.mem{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:14px}
+.mem h5{margin:0 0 9px;font-size:13px;font-weight:800;color:var(--ink-dim);letter-spacing:.04em}
+.membox{
+  border:2px solid #2b3f5e;border-radius:10px;padding:10px 12px;margin:7px 0;background:var(--panel3);
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:center
+}
+.membox .mname{color:var(--ink-dim);font-weight:700}
+.membox .mval{font-weight:900;font-size:17px;color:var(--ink)}
+.membox.live{border-color:var(--teal);background:rgba(45,212,191,.10)}
+.membox.live .mval{color:var(--teal)}
+.membox.gone{opacity:.32;border-style:dashed}
+.membox.ref{border-color:var(--violet);background:rgba(167,139,250,.10)}
+.membox.ref .mval{color:var(--violet)}
+.membox.changed .mval{color:var(--amber)}
+
+/* STRUCT CARD */
+.structcard{
+  background:var(--code);border:2px solid var(--teal);border-radius:14px;padding:0;overflow:hidden;margin:12px 0
+}
+.structcard .sc-head{background:rgba(45,212,191,.13);padding:9px 15px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;color:var(--teal);font-size:14px;border-bottom:1px solid rgba(45,212,191,.3)}
+.sc-row{display:flex;justify-content:space-between;gap:12px;padding:10px 15px;border-bottom:1px solid var(--line);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.sc-row:last-child{border-bottom:0}
+.sc-row .k{color:var(--ink-faint)}
+.sc-row .v{font-weight:800;color:var(--ink)}
+.sc-row.calc{background:rgba(96,165,250,.08)}
+.sc-row.calc .v{color:var(--blue)}
+
+/* TABLE */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+table{width:100%;border-collapse:collapse;background:var(--code)}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+thead th{background:var(--panel3);color:var(--ink-dim);font-weight:800;font-size:12.5px;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tr.now td{background:rgba(45,212,191,.13);color:var(--teal);font-weight:800}
+tr.past td{opacity:.5}
+td.rank{font-weight:900;color:var(--teal);font-family:ui-monospace,Menlo,Consolas,monospace}
+table.trace td,table.trace th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+
+/* QUIZ */
+.q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+.q-num{font-size:12.5px;font-weight:800;color:var(--teal);letter-spacing:.1em;margin-bottom:7px}
+.q-text{font-weight:700;margin:0 0 6px;font-size:16px}
+.q-code{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:11px 14px;margin:10px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;white-space:pre-wrap;color:#d7e3f7;line-height:1.7}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:10px;background:var(--code);border:1px solid var(--line);border-radius:9px;padding:11px 14px;cursor:pointer;font-size:14.5px;transition:.15s;color:var(--ink-dim)}
+.opt:hover{border-color:#36507d;color:var(--ink)}
+.opt.sel{border-color:var(--blue);background:rgba(96,165,250,.10);color:var(--ink)}
+.opt.correct{border-color:var(--teal);background:rgba(45,212,191,.13);color:var(--teal);font-weight:700}
+.opt.wrong{border-color:var(--rose);background:rgba(251,113,133,.11);color:var(--rose)}
+.opt .mk{flex:0 0 auto;width:24px;height:24px;border-radius:7px;background:var(--panel2);display:grid;place-items:center;font-size:12.5px;font-weight:800;color:var(--ink-dim)}
+.explain{display:none;margin-top:11px;padding:12px 14px;border-radius:9px;background:rgba(96,165,250,.08);border-left:3px solid var(--blue);font-size:14px;color:var(--ink-dim)}
+.explain.show{display:block}
+.explain b{color:var(--ink)}
+.score{background:linear-gradient(135deg,rgba(45,212,191,.16),rgba(96,165,250,.12));border:1px solid var(--teal);border-radius:14px;padding:20px;text-align:center;margin:18px 0;display:none}
+.score.show{display:block}
+.score .big{font-size:34px;font-weight:900;color:var(--teal)}
+
+/* FOOTER */
+footer.foot{border-top:1px solid var(--line);margin-top:56px;padding:30px 20px 50px;background:#0a1120}
+.foot-inner{max-width:1060px;margin:0 auto}
+.brand{font-weight:900;font-size:16px;letter-spacing:-.01em}
+.brand span{color:var(--teal)}
+.copyright{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:13px;color:var(--ink-dim);line-height:1.8}
+.copyright b{color:var(--amber)}
+
+@media(max-width:760px){
+  .wrap{padding:0 13px 50px}
+  header.hero{padding:34px 15px 26px}
+  .cellbox .boxv{width:52px;height:50px;font-size:16px}
+  .cellbox.char .boxv{width:42px;font-size:18px}
+  .g2cell,.g2sum,.g2lab{width:44px}
+  .g2cell,.g2sum{height:42px;font-size:13.5px}
+  pre.code{font-size:12.5px;padding:13px}
+  .field input,.field select{width:118px}
+}
+
+button.opt{width:100%;text-align:left;font-family:inherit;line-height:1.5}
+button.opt:disabled{cursor:default;opacity:1}
+input[aria-invalid="true"]{border-color:var(--rose)!important;outline:2px solid var(--rose)}
+.sc-row .v{min-width:0;overflow-wrap:anywhere;text-align:right}
+@media(max-width:430px){.demo,.card,.q{padding:12px 10px}.wrap{padding:0 9px 45px}.field input,.field select{max-width:100%}.q-code{overflow-wrap:anywhere}.g2cell,.g2sum,.g2lab{width:38px}.g2sum{font-size:12px}.arrwrap{padding-bottom:8px}}
+@media print{
+  body{background:#fff;color:#111;font-size:11pt}
+  nav.tabs,.btn,input[type=range],.demo .fields,.slider-row{display:none!important}
+  header.hero{background:#fff;border-bottom:2px solid #111;padding:0 0 14px}
+  .eyebrow{color:#111;border-color:#111;background:#fff}
+  h1.title span{color:#111}
+  section.chapter{display:block!important;page-break-before:always}
+  section.chapter:first-of-type{page-break-before:avoid}
+  .card,.demo,.codebox,.q,.tile,.mem,.structcard{background:#fff;border:1px solid #bbb;break-inside:avoid}
+  pre.code{background:#f6f8fc;color:#111}
+  pre.code .kw,pre.code .fn{color:#0b5ea8}pre.code .str{color:#9a6b00}pre.code .cmt{color:#6b7280}pre.code .num{color:#a3156b}
+  .console{background:#f1f5f9;color:#0f172a;border:1px solid #bbb}
+  .dim,.small,.ch-desc,.explain,.tile p,.stat{color:#374151}
+  .explain:not(.show){display:none!important}
+  .badge,.codebar,.opt,.q-code,.copyright,.stat,.score,.sc-row,.structcard .sc-head,.opt .mk{background:#fff!important;color:#111!important;border-color:#999!important}
+  .badge b,.codebar .fname,.copyright b,.q-num,.demo-head,.card-title,.tile strong,.subtitle,.brand span,.g2lab,.cellbox .boxi,.stat b,.structcard .sc-head,.sc-row .k,.sc-row .v,.score .big,.membox .mname,.membox .mval,.explain b{color:#111!important}
+  .opt.correct{border:2px solid #111!important}.opt.wrong{border:2px dashed #666!important}
+  pre.code{white-space:pre-wrap;overflow-wrap:anywhere}
+  .ch-num{background:#eee;color:#111}
+  .console .ph{color:#555}
+  .cellbox.visited .boxv,.membox.gone{opacity:1}
+  .arrwrap,.tablewrap,.grid2d{overflow:visible}
+  .arrrow{width:100%;min-width:0;flex-wrap:wrap}
+  .wrap{padding:0;margin:0}
+  #quizProgress{display:none}
+  .demo[data-demo="ranking"] input,.grid2d input{display:inline-block}
+  .q{break-inside:avoid}
+  .cellbox .boxv,.g2cell,.g2sum,.membox{background:#fff;border-color:#888;color:#111}
+  table{background:#fff}thead th{background:#eee;color:#111}
+  th,td{border-color:#999;color:#111}
+  footer.foot{background:#fff}
+  code{background:#eef2f7;color:#0b3a66;border-color:#bbb}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">◆ C++ BASIC VOL.2 · 1DAY INTENSIVE</div>
+    <h1 class="title">C++ 한 번에 끝내기 ②<br><span>배열 · 문자열 · 함수 · 구조체</span></h1>
+    <p class="subtitle">변수 하나로는 부족할 때. 데이터를 모아 담고(배열), 글자를 다루고(문자열),
+    코드를 기능별로 나누고(함수), 서로 다른 자료를 하나로 묶는(구조체) 네 가지를 한 번에 익힙니다.</p>
+    <div class="badges">
+      <div class="badge">선수 과정 <b>입출력 · 조건문 · 반복문</b></div>
+      <div class="badge">수업 시간 <b>4~5시간</b></div>
+      <div class="badge">코드 예제 <b>20개</b></div>
+      <div class="badge">실습 <b>인터랙티브 14종</b></div>
+      <div class="badge">퀴즈 <b>10문항</b></div>
+    </div>
+    <p class="small" style="margin:12px 0 0">※ 화면 실습은 C++ 코드의 동작을 JavaScript로 재현한 시뮬레이션입니다. C++17 코드는 별도 컴파일러에서 실행합니다. #include 없이 표시된 부분 예제는 &lt;iostream&gt;, &lt;string&gt;, using namespace std;와 필요한 main 함수 틀을 추가하여 사용하세요.</p>
+  </div>
+</header>
+
+<nav class="tabs"><div class="tabs-inner" id="tabs"></div></nav>
+
+<div class="wrap">
+
+<!-- ========== CH0 ========== -->
+<section class="chapter active" id="ch0">
+  <div class="ch-head"><div class="ch-num">0</div><div>
+    <h2 class="ch-title">왜 배열이 필요한가</h2>
+    <p class="ch-desc">변수 하나에 값 하나. 학생이 100명이면 변수를 100개 만들어야 할까?</p>
+  </div></div>
+  <hr class="rule">
+
+  <p>1권에서는 변수 하나에 값 하나를 담았습니다. 학생 3명의 점수라면 이렇게 쓸 수 있습니다.</p>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">before.cpp</span></div>
+    <pre class="code">int score1 = 90;
+int score2 = 85;
+int score3 = 100;
+int sum = score1 + score2 + score3;</pre>
+  </div>
+
+  <p>그런데 학생이 <b>100명</b>이라면? 변수 100개를 선언하고, 덧셈을 100번 써야 합니다.
+  반복문을 쓰고 싶어도 <code>score1</code>, <code>score2</code>는 이름이 제각각이라 <b>반복문으로 돌릴 수가 없습니다</b>.</p>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">after.cpp</span></div>
+    <pre class="code">int score[100] = {};                 // 100개 원소
+long long sum = 0;
+for (int i = 0; i &lt; 100; i++) {
+    if (!(cin &gt;&gt; score[i])) return 0; // 먼저 입력
+    sum += score[i];                 // 입력한 값 누적
+}
+cout &lt;&lt; sum &lt;&lt; '\n';</pre>
+  </div>
+
+  <div class="card tip">
+    <p class="card-title"> 오늘 배울 네 가지의 역할</p>
+    <ul class="dim">
+      <li><b>배열</b> — 같은 종류의 값을 번호로 묶어 담는다 (점수 100개)</li>
+      <li><b>문자열</b> — 글자를 모아 담는다. 문자 단위(char)의 연속 저장 구조를 제공한다 (이름, 문장)</li>
+      <li><b>함수</b> — 반복되는 코드 묶음에 이름을 붙여 재사용한다 (총점 구하기)</li>
+      <li><b>구조체</b> — <u>서로 다른 종류</u>의 값을 하나로 묶는다 (이름 + 점수 + 학년)</li>
+    </ul>
+  </div>
+
+  <div class="card note">
+    <p class="card-title">ℹ 1권 복습 체크</p>
+    <p class="dim" style="margin:0">아래가 바로 안 떠오르면 1권을 먼저 복습하세요.
+    <code>cin &gt;&gt; a;</code> / <code>if-else if-else</code> / <code>for (int i = 0; i &lt; n; i++)</code> /
+    <code>int</code>와 <code>double</code>의 나눗셈 차이.</p>
+  </div>
+</section>
+
+<!-- ========== CH1 ========== -->
+<section class="chapter" id="ch1">
+  <div class="ch-head"><div class="ch-num">1</div><div>
+    <h2 class="ch-title">배열 — 번호가 붙은 상자들</h2>
+    <p class="ch-desc">같은 자료형의 값을 한 줄로 늘어놓고, 번호(인덱스)로 꺼내 씁니다.</p>
+  </div></div>
+  <hr class="rule">
+
+  <h3 class="sub">1-1. 선언과 초기화</h3>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">declare.cpp</span></div>
+    <pre class="code">int a[5];                          // 지역 배열: 미초기화 (읽기 금지)
+int b[5] = {90, 85, 100, 70, 95};  // 값과 함께 선언
+int c[5] = {1, 2};                 // 나머지는 0으로 채워짐 → 1 2 0 0 0
+int d[]  = {3, 6, 9};              // 개수를 생략하면 3개로 자동 결정
+int e[5] = {};                     // 전부 0으로 초기화</pre>
+  </div>
+
+  <div class="card warn">
+    <p class="card-title">⚠ 인덱스는 0번부터 시작합니다</p>
+    <p class="dim" style="margin:0">크기가 5인 배열의 칸 번호는 <b>0, 1, 2, 3, 4</b>입니다.
+    <code>a[5]</code>는 <b>없는 칸</b>이며, 접근해도 에러가 안 날 때가 있어 더 위험합니다
+    (배열 밖 접근은 C++17에서 정의되지 않은 동작입니다). 마지막 칸은 항상 <code>a[크기-1]</code>.</p>
+  </div>
+
+  <div class="demo" data-demo="arrbox">
+    <p class="demo-head">▶ 배열 상자 실습 — 인덱스를 움직이며 -9999~9999 정수 값을 바꿔 보세요</p>
+    <div class="slider-row">
+      <label>인덱스 i</label>
+      <input type="range" min="0" max="4" value="2" data-f="idx">
+      <span class="val-chip" data-chip>2</span>
+    </div>
+    <div class="fields" style="margin-bottom:10px">
+      <div class="field"><label>넣을 값</label><input type="number" data-f="val" value="55" min="-9999" max="9999" step="1"></div>
+      <button class="btn sm" id="arrSet">score[i] = 값 실행</button>
+      <button class="btn sm ghost" id="arrRand">무작위 채우기</button>
+      <button class="btn sm ghost" id="arrReset">처음 값으로</button>
+    </div>
+    <div class="arrwrap"><div class="arrrow" id="arrBoxes"></div></div>
+    <pre class="console" id="arrOut"></pre>
+  </div>
+
+  <h3 class="sub">1-2. 반복문으로 배열 다루기</h3>
+  <p>배열의 진짜 힘은 반복문과 만날 때 나옵니다. <b>합계·평균·최댓값</b>은 세 가지 기본 패턴입니다.</p>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">traverse.cpp</span></div>
+    <pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int a[5] = {90, 85, 100, 70, 95};
+    long long sum = 0;
+    int maxv = a[0], minv = a[0];
+
+    for (int i = 0; i &lt; 5; i++) {
+        sum += a[i];                     // 누적
+        if (a[i] &gt; maxv) maxv = a[i];    // 최댓값 갱신
+        if (a[i] &lt; minv) minv = a[i];    // 최솟값 갱신
+    }
+    cout &lt;&lt; "합계: "   &lt;&lt; sum &lt;&lt; endl;
+    cout &lt;&lt; "평균: "   &lt;&lt; (double)sum / 5 &lt;&lt; endl;
+    cout &lt;&lt; "최댓값: " &lt;&lt; maxv &lt;&lt; endl;
+    cout &lt;&lt; "최솟값: " &lt;&lt; minv &lt;&lt; endl;
+    return 0;
+}</pre>
+  </div>
+  <p class="small">출력 → 합계: 440 / 평균: 88 / 최댓값: 100 / 최솟값: 70</p>
+
+  <div class="demo" data-demo="arrtrace">
+    <p class="demo-head">▶ 배열 순회 추적기 — 한 칸씩 지나가며 sum과 max가 어떻게 변하는지</p>
+    <div class="arrwrap"><div class="arrrow" id="trBoxes"></div></div>
+    <div class="fields" style="margin:12px 0">
+      <button class="btn sm ghost" id="atPrev">◀ 이전</button>
+      <button class="btn sm" id="atNext">다음 칸 ▶</button>
+      <button class="btn sm ghost" id="atAuto">⏵ 자동 재생</button>
+      <button class="btn sm ghost" id="atReset">↺ 처음으로</button>
+    </div>
+    <div class="tablewrap"><table class="trace" id="atTable"></table></div>
+    <pre class="console" id="atOut"></pre>
+  </div>
+
+  <div class="card tip">
+    <p class="card-title"> 최댓값의 시작값을 a[0]으로 두는 이유</p>
+    <p class="dim" style="margin:0"><code>maxv = 0</code>으로 두면 모든 값이 음수일 때 답이 틀립니다.
+    <b>원소가 하나 이상인 배열</b>이라면 첫 원소로 초기화해야 음수까지 올바르게 처리합니다. 대회에서 자주 틀리는 부분입니다.</p>
+  </div>
+
+  <h3 class="sub">1-3. 배열에 입력받기</h3>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">input.cpp</span></div>
+    <pre class="code">int n;
+if (!(cin &gt;&gt; n) || n &lt; 1 || n &gt; 100) {
+    cout &lt;&lt; "※ 개수는 1~100입니다.\n";
+    return 0;
+}
+int a[100];
+long long sum = 0;
+for (int i = 0; i &lt; n; i++) {
+    if (!(cin &gt;&gt; a[i])) return 0;
+    sum += a[i];
+}
+int maxv = a[0], minv = a[0];
+for (int i = 1; i &lt; n; i++) {
+    if (a[i] &gt; maxv) maxv = a[i];
+    if (a[i] &lt; minv) minv = a[i];
+}
+cout &lt;&lt; "합계: " &lt;&lt; sum &lt;&lt; '\n';
+cout &lt;&lt; "평균: " &lt;&lt; (double)sum / n &lt;&lt; '\n';
+cout &lt;&lt; "최댓값: " &lt;&lt; maxv &lt;&lt; '\n';
+cout &lt;&lt; "최솟값: " &lt;&lt; minv &lt;&lt; '\n';</pre>
+  </div>
+
+  <div class="demo" data-demo="arrinput">
+    <p class="demo-head">▶ 정수 1~100개를 입력해 통계 내기 (실습: 32비트 int 범위)</p>
+    <div class="fields">
+      <div class="field" style="flex:1"><label>숫자 목록 (공백 구분)</label>
+        <input type="text" data-f="nums" value="42 17 93 58 71 30" style="width:100%;min-width:0;max-width:100%"></div>
+      <button class="btn run-btn">▶ 실행하기</button>
+    </div>
+    <pre class="console"><span class="ph">예: 42 17 93 58 71 30</span></pre>
+  </div>
+
+  <h3 class="sub">1-4. 2차원 배열 — 표 모양 데이터</h3>
+  <p>배열 안에 배열을 넣으면 <b>행과 열</b>이 있는 표가 됩니다. 지도, 좌석표, 성적표에 쓰입니다.</p>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">grid.cpp</span></div>
+    <pre class="code">int map[3][4] = {
+    {1, 2, 3, 4},       // 0행
+    {5, 6, 7, 8},       // 1행
+    {9, 10, 11, 12}     // 2행
+};
+
+for (int i = 0; i &lt; 3; i++) {        // 바깥: 행
+    long long rowSum = 0;
+    for (int j = 0; j &lt; 4; j++) {    // 안쪽: 열
+        cout &lt;&lt; map[i][j] &lt;&lt; " ";
+        rowSum += map[i][j];
+    }
+    cout &lt;&lt; "| 행 합계 " &lt;&lt; rowSum &lt;&lt; endl;
+}</pre>
+  </div>
+  <p class="small">출력 → 1 2 3 4 | 행 합계 10 &nbsp;/&nbsp; 5 6 7 8 | 행 합계 26 &nbsp;/&nbsp; 9 10 11 12 | 행 합계 42</p>
+
+  <div class="demo" data-demo="grid2d">
+    <p class="demo-head">▶ 3×4 격자 실습 — 각 칸에 -999~999 정수를 입력하면 행 합·열 합이 계산됩니다</p>
+    <div class="grid2d" id="g2"></div>
+    <div class="statline" id="g2stat"></div>
+  </div>
+
+  <div class="card warn">
+    <p class="card-title">⚠ [행][열] 순서를 헷갈리지 마세요</p>
+    <p class="dim" style="margin:0"><code>map[i][j]</code>에서 <b>i가 행(세로 위치), j가 열(가로 위치)</b>입니다.
+    바깥 반복문이 행, 안쪽 반복문이 열이어야 왼쪽→오른쪽, 위→아래 순으로 읽힙니다.</p>
+  </div>
+</section>
+
+<!-- ========== CH2 ========== -->
+<section class="chapter" id="ch2">
+  <div class="ch-head"><div class="ch-num">2</div><div>
+    <h2 class="ch-title">문자열 — 글자들의 배열</h2>
+    <p class="ch-desc">std::string은 char 단위 데이터를 연속 저장합니다. ASCII 영문에서는 한 글자와 한 바이트가 일치하지만 UTF-8 한글 등은 여러 바이트를 사용합니다.</p>
+  </div></div>
+  <hr class="rule">
+
+  <h3 class="sub">2-1. string 기본</h3>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">string1.cpp</span></div>
+    <pre class="code">#include &lt;iostream&gt;
+#include &lt;string&gt;          // string을 쓰려면 꼭 필요!
+using namespace std;
+
+int main() {
+    string s = "Hello";
+    cout &lt;&lt; "길이: " &lt;&lt; s.length() &lt;&lt; endl;        // 5
+    cout &lt;&lt; "첫 글자: " &lt;&lt; s[0] &lt;&lt; endl;            // H
+    cout &lt;&lt; "마지막 글자: " &lt;&lt; s[s.length()-1] &lt;&lt; endl; // o
+
+    for (size_t i = 0; i &lt; s.length(); i++) {
+        cout &lt;&lt; i &lt;&lt; " -&gt; " &lt;&lt; s[i] &lt;&lt; endl;
+    }
+    string t = s + " C++";                        // 이어붙이기
+    cout &lt;&lt; t &lt;&lt; endl;                            // Hello C++
+    return 0;
+}</pre>
+  </div>
+
+  <div class="demo" data-demo="strlab">
+    <p class="demo-head">▶ 문자열 분해기 — ASCII 한 바이트 문자를 인덱스별로 보여 줍니다</p>
+    <div class="fields">
+      <div class="field" style="flex:1"><label>문자열 (ASCII 영문·숫자·기호·공백)</label>
+        <input type="text" data-f="s" value="Programming" style="width:100%;min-width:0;max-width:100%" maxlength="24"></div>
+    </div>
+    <div class="arrwrap"><div class="arrrow" id="strBoxes"></div></div>
+    <div class="statline" id="strStat"></div>
+    <pre class="console" id="strOut" style="margin-top:12px"></pre>
+  </div>
+
+  <div class="card note">
+    <p class="card-title">ℹ length()가 반환하는 자료형</p>
+    <p class="dim" style="margin:0"><code>s.length()</code>는 부호 없는 <code>string::size_type</code> 값(일반적으로 size_t)을 돌려줍니다. UTF-8 환경에서는 글자 수가 아니라 바이트 수입니다. 예를 들어 "한글"은 UTF-8에서 6바이트입니다. 이 교재의 인덱스·뒤집기·substr 실습은 C++ 결과와 일치하도록 ASCII로 제한합니다. 뒤에서부터 반복할 때는 <code>for (size_t i = s.size(); i &gt; 0; --i)</code>와 <code>s[i-1]</code>을 쓰면 부호 없는 정수의 언더플로를 피할 수 있습니다. 빈 문자열에서는 마지막 글자에 접근하면 안 됩니다.</p>
+  </div>
+
+  <h3 class="sub">2-2. 문자열 입력 — cin 과 getline</h3>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">input.cpp</span></div>
+    <pre class="code">string word, line;
+if (cin &gt;&gt; word) {          // 첫 단어를 읽음
+    getline(cin, line);     // 같은 줄의 나머지 (앞 공백 포함)
+    cout &lt;&lt; word &lt;&lt; '\n' &lt;&lt; line &lt;&lt; '\n';
+}</pre>
+  </div>
+
+  <div class="demo" data-demo="strinput">
+    <p class="demo-head">▶ cin &gt;&gt; word 후 같은 줄의 나머지를 getline으로 읽기</p>
+    <div class="fields">
+      <div class="field" style="flex:1"><label>입력 한 줄</label>
+        <input type="text" data-f="line" value="김 민준 입니다" style="width:100%;min-width:0;max-width:100%"></div>
+      <button class="btn run-btn">▶ 실행하기</button>
+    </div>
+    <pre class="console"><span class="ph">cin과 getline의 차이를 눈으로 확인하세요.</span></pre>
+  </div>
+
+  <div class="card warn">
+    <p class="card-title">⚠ cin 다음에 getline을 이어 사용할 때</p>
+    <p class="dim" style="margin:0"><code>cin &gt;&gt; n;</code>을 실행한 뒤 같은 줄의 나머지가 개행뿐이라면 <code>getline(cin, s);</code>은 빈 문자열을 반환합니다. 같은 줄에 다른 문자가 남아 있으면 그 내용도 읽습니다. <b>다음 줄 전체</b>를 읽고 싶을 때, 입력 성공 후 <code>cin.ignore(numeric_limits&lt;streamsize&gt;::max(), '\n');</code>로 현재 줄의 나머지를 버리세요. 이 코드는 <code>#include &lt;limits&gt;</code>가 필요합니다. 단순 <code>cin.ignore()</code>는 문자 하나만 버립니다.</p>
+  </div>
+
+  <h3 class="sub">2-3. 문자열 처리 패턴</h3>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">process.cpp</span></div>
+    <pre class="code">string s = "Programming";
+
+// 1. 뒤집기 — 뒤에서부터 하나씩 붙이기
+string rev = "";
+for (size_t i = s.size(); i &gt; 0; --i) rev += s[i-1];
+// rev = "gnimmargorP"
+
+// 2. 모음 개수 세기
+int vowel = 0;
+for (size_t i = 0; i &lt; s.length(); i++) {
+    char c = s[i];
+    if (c=='a'||c=='e'||c=='i'||c=='o'||c=='u'||
+        c=='A'||c=='E'||c=='I'||c=='O'||c=='U') vowel++;
+}
+// vowel = 3
+
+// 3. 소문자 → 대문자 (아스키 코드 계산)
+string up = s;
+for (size_t i = 0; i &lt; up.length(); i++) {
+    if (up[i] &gt;= 'a' &amp;&amp; up[i] &lt;= 'z') up[i] = up[i] - 'a' + 'A';
+}
+// up = "PROGRAMMING"</pre>
+  </div>
+
+  <div class="demo" data-demo="vowel">
+    <p class="demo-head">▶ 모음 세기 단계별 추적 — 한 글자씩 검사하는 과정</p>
+    <div class="arrwrap"><div class="arrrow" id="vwBoxes"></div></div>
+    <div class="fields" style="margin:12px 0">
+      <button class="btn sm ghost" id="vwPrev">◀ 이전</button>
+      <button class="btn sm" id="vwNext">다음 글자 ▶</button>
+      <button class="btn sm ghost" id="vwAuto">⏵ 자동 재생</button>
+      <button class="btn sm ghost" id="vwReset">↺ 처음으로</button>
+    </div>
+    <pre class="console" id="vwOut"></pre>
+  </div>
+
+  <h3 class="sub">2-4. 자주 쓰는 string 기능</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>표현</th><th>하는 일</th><th>예시 (s = "Programming")</th></tr></thead>
+    <tbody>
+      <tr><td><code>s.length()</code></td><td>바이트 수 (ASCII에서는 글자 수)</td><td>11</td></tr>
+      <tr><td><code>s[i]</code></td><td>i번째 글자</td><td><code>s[0]</code> → 'P'</td></tr>
+      <tr><td><code>s.substr(a, b)</code></td><td>a번부터 최대 b바이트 잘라내기</td><td><code>s.substr(0,7)</code> → "Program"</td></tr>
+      <tr><td><code>s.find("문자열")</code></td><td>처음 찾은 인덱스 (없으면 string::npos)</td><td><code>s.find("gram")</code> → 3</td></tr>
+      <tr><td><code>s += "글자"</code></td><td>뒤에 이어붙이기</td><td>"Programming!"</td></tr>
+      <tr><td><code>s1 == s2</code></td><td>내용 비교</td><td>true / false</td></tr>
+    </tbody>
+  </table></div>
+
+  <p class="small">substr에서 시작 위치가 길이와 같으면 빈 문자열, 길이보다 크면 std::out_of_range가 발생합니다. 길이는 남은 부분을 초과해도 끝까지만 잘라냅니다. 찾지 못한 값은 string::npos와 비교하세요.</p>
+  <div class="demo" data-demo="strfn">
+    <p class="demo-head">▶ substr · find 직접 실행 (ASCII 문자열, 시작 위치·길이는 음이 아닌 정수)</p>
+    <div class="fields">
+      <div class="field"><label>문자열 s</label><input type="text" data-f="s" value="Programming" style="width:160px"></div>
+      <div class="field"><label>substr 시작</label><input type="number" data-f="a" value="0" min="0" max="1000000" step="1"></div>
+      <div class="field"><label>substr 길이</label><input type="number" data-f="b" value="7" min="0" max="1000000" step="1"></div>
+      <div class="field"><label>find 할 문자열</label><input type="text" data-f="k" value="gram" style="width:120px"></div>
+      <button class="btn run-btn">▶ 실행하기</button>
+    </div>
+    <pre class="console"><span class="ph">값을 바꿔 가며 실행해 보세요.</span></pre>
+  </div>
+</section>
+
+<!-- ========== CH3 ========== -->
+<section class="chapter" id="ch3">
+  <div class="ch-head"><div class="ch-num">3</div><div>
+    <h2 class="ch-title">함수 — 코드 묶음에 이름 붙이기</h2>
+    <p class="ch-desc">같은 일을 여러 번 한다면, 묶어서 이름을 붙이고 불러 쓰면 됩니다.</p>
+  </div></div>
+  <hr class="rule">
+
+  <h3 class="sub">3-1. 함수의 구조</h3>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">function.cpp</span></div>
+    <pre class="code">int add(int a, int b) {
+// 반환형  함수 이름  매개변수(받을 값)
+    return a + b;    // ④반환값
+}</pre>
+  </div>
+
+  <div class="grid3">
+    <div class="tile"><strong>① 반환형</strong><p>돌려줄 값의 자료형. 돌려줄 게 없으면 <code>void</code>.</p></div>
+    <div class="tile"><strong>② 함수 이름</strong><p>함수를 호출할 때 사용하는 이름입니다.</p></div>
+    <div class="tile"><strong>③ 매개변수</strong><p>밖에서 받아 올 값. 없어도 되고 여러 개여도 됩니다.</p></div>
+    <div class="tile"><strong>④ return</strong><p>값을 돌려주고 <b>즉시 함수를 끝냅니다</b>.</p></div>
+  </div>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">use.cpp</span></div>
+    <pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+int add(int a, int b) { return a + b; }
+
+void printLine(int n) {              // 돌려줄 값이 없으면 void
+    for (int i = 0; i &lt; n; i++) cout &lt;&lt; "-";
+    cout &lt;&lt; endl;
+}
+double average(int a, int b, int c) {
+    return (static_cast&lt;long long&gt;(a) + b + c) / 3.0;
+}
+
+int main() {
+    cout &lt;&lt; "3 + 5 = " &lt;&lt; add(3, 5) &lt;&lt; endl;
+    printLine(10);
+    cout &lt;&lt; "평균: " &lt;&lt; average(90, 85, 100) &lt;&lt; endl;
+    cout &lt;&lt; add(add(1,2), add(3,4)) &lt;&lt; endl;   // 함수 안에 함수도 가능
+    return 0;
+}</pre>
+  </div>
+  <p class="small">출력 → 3 + 5 = 8 / ---------- / 평균: 91.6667 / 10</p>
+
+  <div class="demo" data-demo="fncall">
+    <p class="demo-head">▶ 함수 호출 추적기 — main과 함수 사이를 오가는 흐름</p>
+    <div class="slider-row">
+      <label>add(a, b)</label>
+      <input type="range" min="1" max="20" value="3" data-f="a">
+      <span class="val-chip" data-chip>3</span>
+    </div>
+    <div class="codebox" style="margin:10px 0">
+      <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">trace.cpp</span></div>
+      <pre class="code" id="fnCode"></pre>
+    </div>
+    <div class="fields" style="margin-bottom:10px">
+      <button class="btn sm ghost" id="fnPrev">◀ 이전</button>
+      <button class="btn sm" id="fnNext">다음 단계 ▶</button>
+      <button class="btn sm ghost" id="fnReset">↺ 처음으로</button>
+    </div>
+    <div class="mempair">
+      <div class="mem"><h5>main 의 변수</h5><div id="fnMain"></div></div>
+      <div class="mem"><h5>add 함수의 변수</h5><div id="fnFunc"></div></div>
+    </div>
+    <pre class="console" id="fnOut"></pre>
+  </div>
+
+  <h3 class="sub">3-2. 값 전달 vs 참조 전달 — 오늘의 핵심</h3>
+  <p>함수에 변수를 넘기면 기본적으로 <b>값이 복사</b>됩니다. 함수 안에서 아무리 바꿔도 <b>원본은 그대로</b>입니다.
+  원본을 바꾸고 싶다면 매개변수에 <code>&amp;</code>를 붙입니다.</p>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">reference.cpp</span></div>
+    <pre class="code">void tryChange(int x)  { x = 999; }   // 값 전달 — 복사본을 바꿈
+void realChange(int &amp;x) { x = 999; }   // 참조 전달 — 원본을 바꿈
+
+void swapTwo(int &amp;a, int &amp;b) {         // 참조로 두 원본의 값을 교환
+    int tmp = a; a = b; b = tmp;
+}
+
+int main() {
+    int n = 10;
+    tryChange(n);
+    cout &lt;&lt; "값 전달 후: " &lt;&lt; n &lt;&lt; endl;    // 10  (안 바뀜!)
+    realChange(n);
+    cout &lt;&lt; "참조 전달 후: " &lt;&lt; n &lt;&lt; endl;  // 999 (바뀜)
+
+    int p = 1, q = 2;
+    swapTwo(p, q);
+    cout &lt;&lt; "교환 후: p=" &lt;&lt; p &lt;&lt; " q=" &lt;&lt; q &lt;&lt; endl;  // p=2 q=1
+    return 0;
+}</pre>
+  </div>
+
+  <div class="demo" data-demo="byref">
+    <p class="demo-head">▶ 값 전달 / 참조 전달 비교 실험 — 단계를 넘기며 메모리를 관찰하세요</p>
+    <div class="fields" style="margin-bottom:12px">
+      <div class="field"><label>방식</label>
+        <select data-f="mode" style="width:200px">
+          <option value="value">값 전달 tryChange(n)</option>
+          <option value="ref">참조 전달 realChange(n)</option>
+        </select>
+      </div>
+      <button class="btn sm ghost" id="brPrev">◀ 이전</button>
+      <button class="btn sm" id="brNext">다음 단계 ▶</button>
+      <button class="btn sm ghost" id="brReset">↺ 처음으로</button>
+    </div>
+    <div class="mempair">
+      <div class="mem"><h5>main 의 n (원본)</h5><div id="brMain"></div></div>
+      <div class="mem"><h5>함수 안의 x</h5><div id="brFunc"></div></div>
+    </div>
+    <pre class="console" id="brOut"></pre>
+  </div>
+
+  <div class="card tip">
+    <p class="card-title"> &amp; 하나의 차이</p>
+    <p class="dim" style="margin:0"><code>int x</code>는 <b>복사본</b>, <code>int &amp;x</code>는 <b>원본의 다른 이름</b>입니다.
+    작은 값을 읽기만 할 때는 값 전달, 원본을 직접 바꾸려면 참조 전달을 사용할 수 있습니다. 포인터를 통한 변경도 가능합니다. 구조체처럼 큰 데이터는 복사 비용을 아끼려고
+    <code>const 자료형 &amp;</code>로 넘기는 것이 관례입니다.</p>
+  </div>
+
+  <h3 class="sub">3-3. 배열을 함수에 넘기기</h3>
+  <p>기본 배열을 <code>int a[]</code> 매개변수로 받으면 실제 매개변수는 <code>int*</code>(첫 원소의 주소)로 조정됩니다. 주소는 복사되지만 같은 원소를 가리키므로 원소를 수정하면 원본 배열에도 반영됩니다. 이렇게 받는 함수에는 배열의 길이 정보가 없으므로 <b>개수를 함께 전달</b>합니다. 배열 참조나 std::array 등 다른 형태에서는 크기를 알 수 있는 방법도 있습니다.</p>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">arrayfn.cpp</span></div>
+    <pre class="code">long long sumArray(const int a[], int n) { // 읽기 전용, 크기 함께 받음
+    long long s = 0;
+    for (int i = 0; i &lt; n; i++) s += a[i];
+    return s;
+}
+int maxArray(const int a[], int n) { // 전제: n >= 1
+    int m = a[0];
+    for (int i = 1; i &lt; n; i++) if (a[i] &gt; m) m = a[i];
+    return m;
+}
+bool isPrime(int n) {                // 참·거짓을 돌려주는 함수
+    if (n &lt; 2) return false;
+    for (int i = 2; i &lt;= n / i; i++) if (n % i == 0) return false;
+    return true;
+}
+
+int main() {
+    int data[5] = {90, 85, 100, 70, 95};
+    cout &lt;&lt; "합계: "   &lt;&lt; sumArray(data, 5) &lt;&lt; endl;   // 440
+    cout &lt;&lt; "최댓값: " &lt;&lt; maxArray(data, 5) &lt;&lt; endl;   // 100
+
+    for (int i = 1; i &lt;= 20; i++) if (isPrime(i)) cout &lt;&lt; i &lt;&lt; " ";
+    cout &lt;&lt; endl;                    // 2 3 5 7 11 13 17 19
+    return 0;
+}</pre>
+  </div>
+
+  <div class="demo" data-demo="arrfn">
+    <p class="demo-head">▶ 함수에 배열을 넘겨 실행 (32비트 정수 1~100개, 소수 판정도 32비트 정수)</p>
+    <div class="fields">
+      <div class="field" style="flex:1"><label>배열 값 (공백 구분)</label>
+        <input type="text" data-f="nums" value="90 85 100 70 95" style="width:100%;min-width:0;max-width:100%"></div>
+      <div class="field"><label>소수 판정할 수</label><input type="number" data-f="p" value="97" min="-2147483648" max="2147483647" step="1"></div>
+      <button class="btn run-btn">▶ 실행하기</button>
+    </div>
+    <pre class="console"><span class="ph">배열 값을 바꿔 보세요.</span></pre>
+  </div>
+
+  <div class="card warn">
+    <p class="card-title">⚠ 함수는 쓰기 전에 알려야 합니다</p>
+    <p class="dim" style="margin:0">함수를 호출하는 지점보다 앞에 해당 함수의 선언이 보여야 합니다. 선언 없이 <code>main</code> 아래에만 함수를 정의하면
+    "그런 함수 없다"는 에러가 납니다. 해결법은 둘 중 하나 —
+    <b>①</b> 함수를 <code>main</code> 위에 쓰거나, <b>②</b> 맨 위에 <code>int add(int a, int b);</code> 처럼
+    <b>선언만</b> 먼저 적어 두기(프로토타입).</p>
+  </div>
+</section>
+
+<!-- ========== CH4 ========== -->
+<section class="chapter" id="ch4">
+  <div class="ch-head"><div class="ch-num">4</div><div>
+    <h2 class="ch-title">구조체 — 다른 종류를 하나로 묶기</h2>
+    <p class="ch-desc">배열은 같은 종류만 담지만, 구조체는 이름(문자열) + 점수(정수)를 한 덩어리로 묶습니다.</p>
+  </div></div>
+  <hr class="rule">
+
+  <h3 class="sub">4-1. 왜 구조체인가</h3>
+  <p>학생 3명의 <b>이름과 국어·수학 점수</b>를 관리한다고 해 봅시다. 배열만 쓰면 이렇게 됩니다.</p>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">without.cpp</span></div>
+    <pre class="code">string name[3];     // 배열 3개가 따로 논다
+int korean[3];      // 2번 학생 정보를 지우려면 3곳을 모두 고쳐야 하고
+int math[3];        // 순서가 어긋나면 이름과 점수가 뒤섞인다</pre>
+  </div>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">with.cpp</span></div>
+    <pre class="code">struct Student {        // 새로운 '자료형'을 내가 만드는 것
+    string name;
+    int korean;
+    int math;
+};                      // ← 세미콜론 필수!
+
+Student arr[3];         // 학생 한 명이 하나의 덩어리로 움직인다</pre>
+  </div>
+
+  <div class="card warn">
+    <p class="card-title">⚠ 구조체 정의 끝의 세미콜론</p>
+    <p class="dim" style="margin:0">닫는 중괄호 뒤의 <code>;</code>를 빠뜨리는 실수가 가장 많습니다.
+    함수와 달리 구조체는 <b>선언문</b>이라서 세미콜론이 필요합니다.</p>
+  </div>
+
+  <h3 class="sub">4-2. 멤버 접근과 초기화</h3>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">member.cpp</span></div>
+    <pre class="code">#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+struct Student {
+    string name;
+    int korean;
+    int math;
+};
+
+int main() {
+    Student s{};
+    s.name = "민준";          // 점(.)으로 멤버에 접근
+    s.korean = 90;
+    s.math = 85;
+
+    cout &lt;&lt; "이름: " &lt;&lt; s.name &lt;&lt; endl;
+    cout &lt;&lt; "총점: " &lt;&lt; s.korean + s.math &lt;&lt; endl;   // 175
+
+    Student t = {"서연", 95, 100};                    // 한 번에 초기화
+    cout &lt;&lt; t.name &lt;&lt; "의 총점: " &lt;&lt; t.korean + t.math &lt;&lt; endl;  // 195
+    return 0;
+}</pre>
+  </div>
+
+  <div class="demo" data-demo="structcard">
+    <p class="demo-head">▶ 구조체 만들기 실습 — 이름과 0~100 정수 점수를 입력하면 코드와 개념적 멤버 상자가 바뀝니다</p>
+    <div class="fields">
+      <div class="field"><label>name</label><input type="text" data-f="name" value="민준" style="width:120px"></div>
+      <div class="field"><label>korean</label><input type="number" data-f="kor" value="90" min="0" max="100" step="1"></div>
+      <div class="field"><label>math</label><input type="number" data-f="math" value="85" min="0" max="100" step="1"></div>
+    </div>
+    <div class="grid2">
+      <div><div class="small" style="margin-bottom:5px">메모리 속 구조체</div><div id="scCard"></div></div>
+      <div><div class="small" style="margin-bottom:5px">이 상태를 만드는 코드</div>
+        <div class="codebox" style="margin:0"><pre class="code" id="scCode"></pre></div></div>
+    </div>
+  </div>
+
+  <h3 class="sub">4-3. 구조체 배열 + 함수</h3>
+  <p>구조체의 진가는 <b>배열로 묶고 함수로 처리</b>할 때 드러납니다. 지금까지 배운 것이 전부 모입니다.</p>
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">structarray.cpp</span></div>
+    <pre class="code">struct Student { string name; int korean; int math; };
+
+int total(const Student &amp;s) {             // 읽기 전용 참조
+    return s.korean + s.math;
+}
+void printStudent(const Student &amp;s) {     // 큰 데이터는 const 참조로
+    cout &lt;&lt; s.name &lt;&lt; " | 국어 " &lt;&lt; s.korean
+         &lt;&lt; " | 수학 " &lt;&lt; s.math
+         &lt;&lt; " | 총점 " &lt;&lt; total(s) &lt;&lt; endl;
+}
+
+int main() {
+    Student arr[3] = {
+        {"민준", 90, 85},
+        {"서연", 95, 100},
+        {"지후", 70, 75}
+    };
+    for (int i = 0; i &lt; 3; i++) printStudent(arr[i]);
+
+    int best = 0;                          // 최댓값 찾기 패턴 그대로
+    for (int i = 1; i &lt; 3; i++)
+        if (total(arr[i]) &gt; total(arr[best])) best = i;
+    cout &lt;&lt; "1등: " &lt;&lt; arr[best].name
+         &lt;&lt; " (" &lt;&lt; total(arr[best]) &lt;&lt; "점)" &lt;&lt; endl;
+    return 0;
+}</pre>
+  </div>
+  <p class="small">출력 → 민준 | 국어 90 | 수학 85 | 총점 175 &nbsp;…&nbsp; 1등: 서연 (195점)</p>
+
+  <div class="demo" data-demo="ranking">
+    <p class="demo-head">▶ 구조체 배열 랭킹 — 0~100 정수 점수를 입력한 뒤 총점순으로 정렬하세요</p>
+    <div class="tablewrap"><table id="rkEdit"></table></div>
+    <div class="fields" style="margin:12px 0 0">
+      <button class="btn sm" id="rkSort">총점순으로 정렬 실행</button>
+      <button class="btn sm ghost" id="rkReset">↺ 처음 값·순서로</button>
+    </div>
+    <pre class="console" id="rkOut" style="margin-top:12px"></pre>
+  </div>
+
+  <div class="card tip">
+    <p class="card-title"> 다음 단계 예고 — 정렬</p>
+    <p class="dim" style="margin:0">위 랭킹은 구조체 배열을 <b>총점 기준으로 정렬</b>한 것입니다.
+    정보올림피아드에서는 이 정렬을 <code>sort</code> 함수와 비교 함수로 처리합니다.
+    오늘은 "구조체 배열의 원소 전체를 통째로 자리바꿈할 수 있다"는 것만 기억하세요. 동일한 총점은 공동 순위(예: 1등, 1등, 3등)로 표시합니다.</p>
+  </div>
+</section>
+
+<!-- ========== CH5 ========== -->
+<section class="chapter" id="ch5">
+  <div class="ch-head"><div class="ch-num">5</div><div>
+    <h2 class="ch-title">종합 예제 — 넷을 한 번에</h2>
+    <p class="ch-desc">구조체 + 배열(구조체 배열, 멤버 배열) + 문자열 + 함수가 모두 들어간 성적 관리 프로그램.</p>
+  </div></div>
+  <hr class="rule">
+
+  <div class="codebox">
+    <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="fname">report.cpp</span></div>
+    <pre class="code">#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+struct Student {
+    string name;        // ← 문자열
+    int score[3];       // ← 구조체 안의 배열 (국어, 영어, 수학)
+};
+
+int total(const Student &amp;s) {              // ← 함수
+    int sum = 0;
+    for (int i = 0; i &lt; 3; i++) sum += s.score[i];
+    return sum;
+}
+double average(const Student &amp;s) {
+    return total(s) / 3.0;
+}
+char grade(double avg) {
+    if (avg &gt;= 90) return 'A';
+    if (avg &gt;= 80) return 'B';
+    if (avg &gt;= 70) return 'C';
+    return 'D';
+}
+void printStudent(const Student &amp;s) {
+    cout &lt;&lt; s.name &lt;&lt; "\t";
+    for (int i = 0; i &lt; 3; i++) cout &lt;&lt; s.score[i] &lt;&lt; " ";
+    cout &lt;&lt; "\t총점 " &lt;&lt; total(s)
+         &lt;&lt; "\t평균 " &lt;&lt; average(s)
+         &lt;&lt; "\t" &lt;&lt; grade(average(s)) &lt;&lt; endl;
+}
+
+int main() {
+    Student arr[3] = {                     // ← 구조체 배열
+        {"민준", {90, 85, 100}},
+        {"서연", {75, 80, 68}},
+        {"지후", {95, 92, 98}}
+    };
+    int n = 3;
+
+    cout &lt;&lt; "이름\t국 영 수\t총점\t평균\t학점" &lt;&lt; endl;
+    for (int i = 0; i &lt; n; i++) printStudent(arr[i]);
+
+    int best = 0;
+    for (int i = 1; i &lt; n; i++)
+        if (total(arr[i]) &gt; total(arr[best])) best = i;
+    cout &lt;&lt; "최고 득점자: " &lt;&lt; arr[best].name
+         &lt;&lt; " (" &lt;&lt; total(arr[best]) &lt;&lt; "점)" &lt;&lt; endl;
+
+    int subjectSum[3] = {0, 0, 0};         // ← 과목별 집계
+    for (int i = 0; i &lt; n; i++)
+        for (int j = 0; j &lt; 3; j++) subjectSum[j] += arr[i].score[j];
+
+    string subject[3] = {"국어", "영어", "수학"};   // ← 문자열 배열
+    for (int j = 0; j &lt; 3; j++)
+        cout &lt;&lt; subject[j] &lt;&lt; " 과목 평균: " &lt;&lt; (double)subjectSum[j] / n &lt;&lt; endl;
+    return 0;
+}</pre>
+  </div>
+
+  <div class="demo" data-demo="report">
+    <p class="demo-head">▶ 학생 점수를 바꿔 실행해 보세요 (1~100명, 이름,국어,영어,수학 ; 구분, 점수 0~100 정수)</p>
+    <div class="fields">
+      <div class="field" style="flex:1"><label>학생 데이터</label>
+        <input type="text" data-f="data" value="민준,90,85,100; 서연,75,80,68; 지후,95,92,98" style="width:100%;min-width:0;max-width:100%"></div>
+      <button class="btn run-btn">▶ 실행하기</button>
+    </div>
+    <pre class="console"><span class="ph">예: 민준,90,85,100; 서연,75,80,68</span></pre>
+  </div>
+
+  <p class="small">위 C++ 코드는 3명의 고정 데이터를 사용합니다. 실습에서는 학생 정보를 입력받아 같은 통계 로직을 재현합니다. 최고점이 같으면 먼저 입력한 학생을 표시하며 학점 기준은 예제에서 정한 A(90 이상), B(80 이상), C(70 이상), D(그 외)입니다.</p>
+  <h3 class="sub">정리 — 오늘 배운 것</h3>
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <p class="card-title">문법 체크리스트</p>
+      <ul class="dim">
+        <li><code>int a[5];</code> — 인덱스는 <b>0 ~ 4</b></li>
+        <li><code>int m[3][4];</code> — <code>m[행][열]</code></li>
+        <li><code>s.length()</code>, <code>s[i]</code>, <code>s.substr()</code>, <code>getline()</code></li>
+        <li><code>반환형 이름(매개변수) { return 값; }</code></li>
+        <li><code>int &amp;x</code> — 참조로 원본 변수를 직접 변경할 수 있음</li>
+        <li><code>struct 이름 { ... };</code> — 세미콜론 필수, 접근은 <code>.</code></li>
+      </ul>
+    </div>
+    <div class="card" style="margin:0">
+      <p class="card-title">자주 하는 실수</p>
+      <ul class="dim">
+        <li><code>a[5]</code> 접근 (크기 5 배열의 마지막은 <code>a[4]</code>)</li>
+        <li>최댓값 초기값을 0으로 둠 → <code>a[0]</code>으로</li>
+        <li><code>cin &gt;&gt;</code> 다음 줄을 읽을 때 남은 줄 처리 (<code>cin.ignore(..., '\n')</code>)</li>
+        <li>함수를 <code>main</code> 아래에 정의하고 선언을 안 함</li>
+        <li>구조체 정의 끝 <code>;</code> 누락</li>
+        <li>배열 크기를 함수에 안 넘김</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CH6 ========== -->
+<section class="chapter" id="ch6">
+  <div class="ch-head"><div class="ch-num">6</div><div>
+    <h2 class="ch-title">확인 퀴즈 10문항</h2>
+    <p class="ch-desc">10문항을 모두 고른 뒤 채점하면 해설이 공개됩니다. 8문제 이상이면 다음 단계로!</p>
+  </div></div>
+  <hr class="rule">
+  <div id="quizBox"></div>
+  <div class="fields" style="margin-top:10px">
+    <button class="btn" id="quizGrade" disabled>채점하기</button>
+    <span class="dim" id="quizProgress" role="status">응답 0 / 10</span>
+    <button class="btn ghost" id="quizReset">↺ 다시 풀기</button>
+  </div>
+  <div class="score" id="scoreBox"></div>
+</section>
+
+</div>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <div class="brand">세영코딩연구소 <span>-</span> Ph.D KIM</div>
+    <p class="dim" style="font-size:14px;margin:6px 0 0">C++ 한 번에 끝내기 ② — 배열 · 문자열 · 함수 · 구조체 (인터랙티브 수업 자료)</p>
+    <div class="copyright">
+      
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== 구문 강조 ===== */
+(function(){
+  var KW=['int','double','char','bool','string','void','long','float','short','unsigned','signed',
+          'if','else','for','while','do','switch','case','default','break','continue','return',
+          'using','namespace','include','true','false','const','struct','class','new','delete'];
+  var FN=['cout','cin','endl','std','main','getline','length','substr','find','size'];
+  var re=new RegExp('(\\/\\/[^\\n]*)'+'|("(?:[^"\\\\]|\\\\.)*")'+"|('(?:[^'\\\\]|\\\\.)*')"+
+    '|\\b('+KW.join('|')+')\\b'+'|\\b('+FN.join('|')+')\\b'+'|\\b(\\d+(?:\\.\\d+)?)\\b','g');
+  window.hl=function(src){
+    var esc=src.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return esc.replace(re,function(m,c,s,ch,kw,fn,num){
+      if(c)return '<span class="cmt">'+c+'</span>';
+      if(s)return '<span class="str">'+s+'</span>';
+      if(ch)return '<span class="str">'+ch+'</span>';
+      if(kw)return '<span class="kw">'+kw+'</span>';
+      if(fn)return '<span class="fn">'+fn+'</span>';
+      if(num)return '<span class="num">'+num+'</span>';
+      return m;
+    });
+  };
+  document.querySelectorAll('pre.code').forEach(function(p){
+    if(p.id)return;
+    p.innerHTML=window.hl(p.textContent);
+  });
+})();
+
+/* ===== C++ double 출력 흉내 (유효숫자 6자리) ===== */
+function cppd(x){
+  if(!Number.isFinite(x))return String(x);
+  if(x===0)return "0";
+  var y=Number(x.toPrecision(6)),parts=y.toExponential(5).split('e'),exp=Number(parts[1]);
+  if(exp < -4 || exp >= 6)return parts[0].replace(/0+$/,'').replace(/\.$/,'')+'e'+(exp<0?'-':'+')+String(Math.abs(exp)).padStart(2,'0');
+  return y.toFixed(Math.max(0,5-exp)).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
+}
+function readInt(v,lo,hi){
+  var x=String(v).trim(); if(!/^[+-]?\d+$/.test(x))return null;
+  var n=Number(x);return Number.isSafeInteger(n)&&n>=lo&&n<=hi?n:null;
+}
+function readArray(v){
+  var text=String(v).trim(); if(!text)return null;
+  var a=text.split(/\s+/).map(function(x){return readInt(x,-2147483648,2147483647)});
+  return a.length<=100&&!a.some(function(n){return n===null})?a:null;
+}
+function ascii(s){return /^[\x20-\x7E]*$/.test(s);}
+function cppString(s){return JSON.stringify(String(s));} // 제어 문자는 입력에서 거부, 따옴표·역슬래시 이스케이프
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
+
+/* ===== 탭 ===== */
+(function(){
+  var defs=[['ch0','0. 왜 배열인가'],['ch1','1. 배열'],['ch2','2. 문자열'],
+            ['ch3','3. 함수'],['ch4','4. 구조체'],['ch5','5. 종합 예제'],['ch6','6. 확인 퀴즈']];
+  var bar=document.getElementById('tabs');
+  defs.forEach(function(d,i){
+    var b=el('button','tab'+(i===0?' active':''),d[1]);
+    b.addEventListener('click',function(){
+      document.dispatchEvent(new CustomEvent('chapterchange',{detail:d[0]}));
+      document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+      document.querySelectorAll('section.chapter').forEach(function(s){s.classList.remove('active')});
+      b.classList.add('active');
+      document.getElementById(d[0]).classList.add('active');
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+    bar.appendChild(b);
+  });
+})();
+
+/* ===== 공통 실행 데모 ===== */
+var RUN={
+  arrinput:function(v){
+    var a=readArray(v.nums);
+    if(!a)return '※ 32비트 범위의 정수 1~100개를 공백으로 구분해 입력하세요.';
+    var sum=0,mx=a[0],mn=a[0];
+    for(var i=0;i<a.length;i++){sum+=a[i];if(a[i]>mx)mx=a[i];if(a[i]<mn)mn=a[i];}
+    var s='입력한 개수 n = '+a.length+'\n';
+    s+='배열 내용: ';
+    s+=a.map(function(x,i){return 'a['+i+']='+x}).join(', ')+'\n\n';
+    s+='합계: '+sum+'\n평균: '+cppd(sum/a.length)+'\n최댓값: '+mx+'\n최솟값: '+mn;
+    return s;
+  },
+  strinput:function(v){
+    var line=String(v.line);
+    var m=line.match(/^[ \t\r\n\v\f]*([^ \t\r\n\v\f]+)/);
+    if(!m)return '※ 단어가 없습니다. cin은 공백을 건너뛰고 다음 토큰을 기다립니다. 입력이 종료되면 읽기에 실패합니다.';
+    var first=m[1],rest=line.slice(m[0].length);
+    return 'cin >> 으로 받은 값: ['+first+']\n'
+         + 'getline 으로 받은 나머지: ['+rest+']\n\n'
+         + '→ cin은 공백에서 멈추고, getline은 남은 줄 전체를 가져갑니다.\n'
+         + '→ 앞의 공백까지 그대로 들어오는 점에 주의하세요.';
+  },
+  strfn:function(v){
+    var s=String(v.s),a=readInt(v.a,0,1000000),b=readInt(v.b,0,1000000),k=String(v.k);
+    if(!ascii(s)||!ascii(k)||s.length>200||k.length>200)return '※ ASCII 영문·숫자·기호·공백 200자 이내로 입력하세요. UTF-8 한글에서는 바이트 단위입니다.';
+    var out='s = "'+s+'"  (길이 '+s.length+')\n';
+    if(a===null||b===null)out+='※ substr의 시작 위치와 길이는 0~1000000의 정수로 입력하세요.\n';
+    else if(a>s.length)out+='s.substr('+a+', '+b+') → std::out_of_range (시작 위치가 길이보다 큽니다)\n';
+    else out+='s.substr('+a+', '+b+') → "'+s.slice(a,a+b)+'"\n';
+    var pos=s.indexOf(k);
+    out+='s.find("'+k+'") → '+(pos===-1?'찾지 못함 (string::npos)':pos)+'\n';
+    out+='s + "!" → "'+s+'!"\n';
+    out+='s == "'+k+'" → '+(s===k?'true (1)':'false (0)');
+    return out;
+  },
+  arrfn:function(v){
+    var a=readArray(v.nums);
+    var p=readInt(v.p,-2147483648,2147483647);
+    if(!a)return '※ 32비트 범위의 정수 1~100개를 공백으로 구분해 입력하세요.';
+    var sum=0,mx=a[0];
+    for(var i=0;i<a.length;i++){sum+=a[i];if(a[i]>mx)mx=a[i];}
+    var s='sumArray(data, '+a.length+') → '+sum+'\n';
+    s+='maxArray(data, '+a.length+') → '+mx+'\n\n';
+    if(p!==null){
+      var prime=p>=2;
+      for(var d=2;d<=Math.trunc(p/d);d++)if(p%d===0){prime=false;break;}
+      s+='isPrime('+p+') → '+(prime?'true (1)':'false (0)')+'\n';
+      var list=[];
+      for(var n=1;n<=20;n++){var ip=n>=2;for(var d2=2;d2*d2<=n;d2++)if(n%d2===0){ip=false;break;}if(ip)list.push(n);}
+      s+='1~20 중 소수: '+list.join(' ');
+    }else s+='※ 소수 판정할 값은 32비트 범위의 정수여야 합니다.';
+    return s;
+  },
+  report:function(v){
+    var raw=String(v.data).trim();
+    if(!raw)return '※ 학생 데이터를 입력하세요.';
+    var rows=raw.split(';').map(function(x){return x.trim()});
+    if(rows[rows.length-1]==='')rows.pop(); // 마지막 세미콜론은 허용
+    if(!rows.length||rows.length>100)return '※ 학생은 1~100명이어야 합니다.';
+    var arr=[];
+    for(var i=0;i<rows.length;i++){
+      var p=rows[i].split(',').map(function(x){return x.trim()});
+      if(p.length!==4||!p[0]||p[0].length>50||/[\x00-\x1F\x7F]/.test(p[0]))return '※ '+(i+1)+'번째 학생: 이름(1~50자),국어,영어,수학 형식으로 입력하세요.';
+      var sc=p.slice(1).map(function(x){return readInt(x,0,100)});
+      if(sc.some(function(x){return x===null}))return '※ '+(i+1)+'번째 학생의 점수는 0~100 범위의 정수여야 합니다.';
+      arr.push({name:p[0],score:sc});
+    }
+    var n=arr.length;
+    var tot=function(s){return s.score[0]+s.score[1]+s.score[2]};
+    var out='이름\t국 영 수\t총점\t평균\t학점\n';
+    out+='------------------------------------------------\n';
+    arr.forEach(function(s){
+      var t=tot(s),av=t/3,g=av>=90?'A':av>=80?'B':av>=70?'C':'D';
+      out+=s.name+'\t'+s.score.join(' ')+'\t총점 '+t+'\t평균 '+cppd(av)+'\t'+g+'\n';
+    });
+    var best=0;
+    for(var i2=1;i2<n;i2++)if(tot(arr[i2])>tot(arr[best]))best=i2;
+    out+='------------------------------------------------\n';
+    out+='최고 득점자: '+arr[best].name+' ('+tot(arr[best])+'점)\n';
+    var ss=[0,0,0];
+    arr.forEach(function(s){for(var j=0;j<3;j++)ss[j]+=s.score[j]});
+    var sub=['국어','영어','수학'];
+    for(var j2=0;j2<3;j2++)out+=sub[j2]+' 과목 평균: '+cppd(ss[j2]/n)+'\n';
+    return out.replace(/\n$/,'');
+  }
+};
+(function(){
+  document.querySelectorAll('.demo[data-demo]').forEach(function(d){
+    var name=d.getAttribute('data-demo');
+    if(!RUN[name])return;
+    var con=d.querySelector('.console'),inputs=d.querySelectorAll('[data-f]'),btn=d.querySelector('.run-btn');
+    function collect(){var v={};inputs.forEach(function(e){v[e.getAttribute('data-f')]=e.value});return v;}
+    function exec(){if(con)con.textContent=RUN[name](collect());}
+    if(btn)btn.addEventListener('click',exec);
+    inputs.forEach(function(e){
+      if(e.tagName==='INPUT'&&btn)
+        e.addEventListener('keydown',function(ev){if(ev.key==='Enter')exec()});
+    });
+  });
+})();
+
+/* ===== 1-1 배열 상자 ===== */
+(function(){
+  var INIT=[90,85,100,70,95], data=INIT.slice();
+  var host=document.getElementById('arrBoxes'),out=document.getElementById('arrOut');
+  var d=document.querySelector('[data-demo="arrbox"]');
+  var slider=d.querySelector('input[data-f="idx"]'),chip=d.querySelector('[data-chip]'),valIn=d.querySelector('input[data-f="val"]');
+  function render(){
+    var idx=parseInt(slider.value,10);
+    chip.textContent=idx;
+    host.textContent='';
+    data.forEach(function(v,i){
+      var c=el('div','cellbox'+(i===idx?' sel':''));
+      c.appendChild(el('div','boxv',String(v)));
+      c.appendChild(el('div','boxi','['+i+']'));
+      host.appendChild(c);
+    });
+    var sum=data.reduce(function(a,b){return a+b},0);
+    out.textContent='score['+idx+'] 의 값 → '+data[idx]+'\n\n'
+      +'int score[5] = {'+data.join(', ')+'};\n'
+      +'cout << score['+idx+'];   // '+data[idx]+'\n\n'
+      +'합계 '+sum+'  /  평균 '+cppd(sum/5)+'  /  최댓값 '+Math.max.apply(null,data)+'\n'
+      +'마지막 칸은 score[4] 입니다. score[5]는 존재하지 않습니다.';
+  }
+  slider.addEventListener('input',render);
+  document.getElementById('arrSet').addEventListener('click',function(){
+    var i=parseInt(slider.value,10),v=readInt(valIn.value,-9999,9999);
+    if(v===null){out.textContent='※ -9999~9999 사이 정수를 입력하세요.';valIn.setAttribute('aria-invalid','true');return;}
+    valIn.removeAttribute('aria-invalid');
+    data[i]=v;render();
+  });
+  document.getElementById('arrRand').addEventListener('click',function(){
+    data=data.map(function(){return Math.floor(Math.random()*101)});valIn.removeAttribute('aria-invalid');render();
+  });
+  document.getElementById('arrReset').addEventListener('click',function(){data=INIT.slice();valIn.value=55;valIn.removeAttribute('aria-invalid');render()});
+  render();
+})();
+
+/* ===== 1-2 배열 순회 추적기 ===== */
+(function(){
+  var A=[90,85,100,70,95];
+  var host=document.getElementById('trBoxes'),tbl=document.getElementById('atTable'),out=document.getElementById('atOut');
+  var steps=[],cur=0,timer=null;
+  (function build(){
+    steps.push({i:-1,sum:0,max:A[0],min:A[0],act:'시작: sum=0, maxv=a[0]=90, minv=a[0]=90'});
+    var sum=0,mx=A[0],mn=A[0];
+    for(var i=0;i<A.length;i++){
+      sum+=A[i];
+      var changed=[];
+      if(A[i]>mx){mx=A[i];changed.push('maxv 갱신 → '+mx);}
+      if(A[i]<mn){mn=A[i];changed.push('minv 갱신 → '+mn);}
+      steps.push({i:i,sum:sum,max:mx,min:mn,
+        act:'a['+i+']='+A[i]+' 더함 (sum='+sum+')'+(changed.length?' · '+changed.join(' · '):'')});
+    }
+    steps.push({i:A.length,sum:sum,max:mx,min:mn,act:'반복 종료 — 결과 출력'});
+  })();
+  function render(){
+    var st=steps[cur];
+    host.textContent='';
+    A.forEach(function(v,i){
+      var cls='cellbox'+(i===st.i?' cur':(i<st.i?' visited':''));
+      var c=el('div',cls);
+      c.appendChild(el('div','boxv',String(v)));
+      c.appendChild(el('div','boxi','['+i+']'));
+      host.appendChild(c);
+    });
+    tbl.textContent='';
+    var head=el('tr');
+    ['단계','i','a[i]','sum','maxv','minv','하는 일'].forEach(function(h){head.appendChild(el('th',null,h))});
+    tbl.appendChild(head);
+    var from=Math.max(0,cur-2),to=Math.min(steps.length-1,cur+2);
+    for(var s=from;s<=to;s++){
+      var tr=el('tr',s===cur?'now':(s<cur?'past':''));
+      var S=steps[s];
+      [String(s+1),S.i<0?'-':(S.i>=A.length?'종료':String(S.i)),
+       (S.i>=0&&S.i<A.length)?String(A[S.i]):'-',
+       String(S.sum),String(S.max),String(S.min),S.act]
+       .forEach(function(t){tr.appendChild(el('td',null,t))});
+      tbl.appendChild(tr);
+    }
+    out.textContent='sum = '+st.sum+'   maxv = '+st.max+'   minv = '+st.min
+      +'\n진행: '+(cur+1)+' / '+steps.length+' 단계'
+      +(cur===steps.length-1?'\n\n평균 = (double)'+st.sum+' / 5 = '+cppd(st.sum/5):'');
+    document.getElementById('atPrev').disabled=(cur===0);
+    document.getElementById('atNext').disabled=(cur===steps.length-1);
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null;document.getElementById('atAuto').textContent='⏵ 자동 재생';}}
+  document.getElementById('atNext').addEventListener('click',function(){stop();if(cur<steps.length-1){cur++;render()}});
+  document.getElementById('atPrev').addEventListener('click',function(){stop();if(cur>0){cur--;render()}});
+  document.getElementById('atReset').addEventListener('click',function(){stop();cur=0;render()});
+  document.addEventListener('chapterchange',function(e){if(e.detail!=='ch1')stop()});
+  document.getElementById('atAuto').addEventListener('click',function(){
+    if(timer){stop();return;}
+    if(cur>=steps.length-1){cur=0;render()}
+    this.textContent='⏸ 멈춤';
+    timer=setInterval(function(){if(cur<steps.length-1){cur++;render()}if(cur>=steps.length-1)stop()},800);
+  });
+  render();
+})();
+
+/* ===== 1-4 2차원 격자 ===== */
+(function(){
+  var R=3,C=4,init=[[1,2,3,4],[5,6,7,8],[9,10,11,12]];
+  var host=document.getElementById('g2'),stat=document.getElementById('g2stat');
+  host.style.gridTemplateColumns='auto repeat('+C+',auto) auto';
+  var inputs=[];
+  function calc(){
+    var rows=[],cols=new Array(C).fill(0),total=0,valid=true;
+    for(var i=0;i<R;i++){
+      var rs=0;
+      for(var j=0;j<C;j++){
+        var v=readInt(inputs[i][j].value,-999,999);
+        inputs[i][j].setAttribute('aria-invalid',String(v===null));
+        if(v===null){valid=false;continue;}
+        rs+=v;cols[j]+=v;total+=v;
+      }
+      rows.push(rs);
+    }
+    return {rows:rows,cols:cols,total:total,valid:valid};
+  }
+  function refresh(){
+    var r=calc();
+    if(!r.valid){for(var x=0;x<R;x++)document.getElementById('rs'+x).textContent='—';for(var y=0;y<C;y++)document.getElementById('cs'+y).textContent='—';stat.textContent='※ 모든 칸에 -999~999 사이 정수를 입력하면 합계가 표시됩니다.';return;}
+    for(var i=0;i<R;i++)document.getElementById('rs'+i).textContent=r.rows[i];
+    for(var j=0;j<C;j++)document.getElementById('cs'+j).textContent=r.cols[j];
+    stat.textContent='';
+    [['전체 합계',r.total],['행 합계',r.rows.join(' / ')],['열 합계',r.cols.join(' / ')]].forEach(function(p){
+      var s=el('div','stat',p[0]);
+      var b=el('b',null,String(p[1]));
+      s.appendChild(b);stat.appendChild(s);
+    });
+  }
+  host.textContent='';
+  host.appendChild(el('div','g2lab',''));
+  for(var j=0;j<C;j++)host.appendChild(el('div','g2lab','j='+j));
+  host.appendChild(el('div','g2lab','행합'));
+  for(var i=0;i<R;i++){
+    host.appendChild(el('div','g2lab','i='+i));
+    inputs[i]=[];
+    for(var j2=0;j2<C;j2++){
+      var inp=document.createElement('input');
+      inp.type='number';inp.className='g2cell';inp.value=init[i][j2];inp.min=-999;inp.max=999;inp.step=1;
+      inp.setAttribute('aria-label','map['+i+']['+j2+']');
+      inp.addEventListener('input',refresh);
+      inputs[i][j2]=inp;host.appendChild(inp);
+    }
+    var rs=el('div','g2sum','0');rs.id='rs'+i;host.appendChild(rs);
+  }
+  host.appendChild(el('div','g2lab','열합'));
+  for(var j3=0;j3<C;j3++){var cs=el('div','g2sum','0');cs.id='cs'+j3;host.appendChild(cs);}
+  host.appendChild(el('div','g2lab',''));
+  refresh();
+})();
+
+/* ===== 2-1 문자열 분해기 ===== */
+(function(){
+  var d=document.querySelector('[data-demo="strlab"]');
+  var inp=d.querySelector('input[data-f="s"]');
+  var host=document.getElementById('strBoxes'),stat=document.getElementById('strStat'),out=document.getElementById('strOut');
+  function render(){
+    var s=inp.value;
+    host.textContent='';
+    if(!ascii(s)){stat.textContent='ASCII 문자만 입력하세요.';out.textContent='※ C++ UTF-8 std::string은 한글 한 글자를 여러 바이트로 저장합니다. 이 실습은 인덱스와 뒤집기 결과를 일치시키기 위해 ASCII로 제한합니다.';inp.setAttribute('aria-invalid','true');return;}
+    inp.removeAttribute('aria-invalid');
+    for(var i=0;i<s.length;i++){
+      var c=el('div','cellbox char');
+      c.appendChild(el('div','boxv',s[i]===' '?'␣':s[i]));
+      c.appendChild(el('div','boxi','['+i+']'));
+      host.appendChild(c);
+    }
+    var rev='';for(var k=s.length-1;k>=0;k--)rev+=s[k];
+    var vow=0;for(var m=0;m<s.length;m++)if('aeiouAEIOU'.indexOf(s[m])!==-1)vow++;
+    stat.textContent='';
+    [['s.length()',s.length],['모음 개수',vow],['첫 글자 s[0]',s.length?s[0]:'없음'],
+     ['마지막 s[len-1]',s.length?s[s.length-1]:'없음']].forEach(function(p){
+      var e=el('div','stat',p[0]);e.appendChild(el('b',null,String(p[1])));stat.appendChild(e);
+    });
+    out.textContent='원본   : '+s+'\n'
+      +'뒤집기 : '+rev+'\n'
+      +'대문자 : '+s.toUpperCase()+'\n'
+      +'소문자 : '+s.toLowerCase();
+  }
+  inp.addEventListener('input',render);
+  render();
+})();
+
+/* ===== 2-3 모음 세기 추적 ===== */
+(function(){
+  var S='Programming';
+  var host=document.getElementById('vwBoxes'),out=document.getElementById('vwOut');
+  var cur=0,timer=null;
+  function isV(c){return 'aeiouAEIOU'.indexOf(c)!==-1}
+  function render(){
+    host.textContent='';
+    for(var i=0;i<S.length;i++){
+      var cls='cellbox char'+(cur>0&&i===cur-1?' cur':(i<cur?' visited':''));
+      var c=el('div',cls);
+      c.appendChild(el('div','boxv',S[i]));
+      c.appendChild(el('div','boxi','['+i+']'));
+      host.appendChild(c);
+    }
+    var cnt=0,log=[];
+    for(var k=0;k<cur;k++)if(isV(S[k])){cnt++;log.push(S[k]);}
+    var now=cur>0?S[cur-1]:null;
+    out.textContent=(now!==null
+        ? 'i='+(cur-1)+' : s['+(cur-1)+'] = '+now+' → '+(isV(now)?'모음! vowel++':'모음 아님, 건너뜀')
+        : '검사 준비 — 다음 글자를 눌러 0번부터 확인하세요.')
+      +'\n\n지금까지 찾은 모음: '+(log.length?log.join(' '):'(없음)')
+      +'\nvowel = '+cnt
+      +'\n진행: '+cur+' / '+S.length
+      +(cur>=S.length?'\n\n반복 종료 · 최종 출력 → 모음 개수: '+cnt:'');
+    document.getElementById('vwPrev').disabled=(cur===0);
+    document.getElementById('vwNext').disabled=(cur>=S.length);
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null;document.getElementById('vwAuto').textContent='⏵ 자동 재생';}}
+  document.getElementById('vwNext').addEventListener('click',function(){stop();if(cur<S.length){cur++;render()}});
+  document.getElementById('vwPrev').addEventListener('click',function(){stop();if(cur>0){cur--;render()}});
+  document.getElementById('vwReset').addEventListener('click',function(){stop();cur=0;render()});
+  document.addEventListener('chapterchange',function(e){if(e.detail!=='ch2')stop()});
+  document.getElementById('vwAuto').addEventListener('click',function(){
+    if(timer){stop();return;}
+    if(cur>=S.length){cur=0;render()}
+    this.textContent='⏸ 멈춤';
+    timer=setInterval(function(){if(cur<S.length){cur++;render()}if(cur>=S.length)stop()},650);
+  });
+  render();
+})();
+
+/* ===== 3-1 함수 호출 추적기 ===== */
+(function(){
+  var d=document.querySelector('[data-demo="fncall"]');
+  var slider=d.querySelector('input[data-f="a"]'),chip=d.querySelector('[data-chip]');
+  var codeEl=document.getElementById('fnCode'),mainEl=document.getElementById('fnMain'),
+      funcEl=document.getElementById('fnFunc'),out=document.getElementById('fnOut');
+  var cur=0;
+  var LINES=['int add(int a, int b) {','    return a + b;','}','','int main() {','    int r = add(A, 5);','    cout << r;','}'];
+  function steps(A){
+    var sum=A+5;
+    return [
+      {line:4,main:[],func:[],msg:'main 시작'},
+      {line:5,main:[{n:'r',v:'?',s:''}],func:[],msg:'int r = add('+A+', 5); — 먼저 add 함수를 호출합니다'},
+      {line:0,main:[{n:'r',v:'?',s:''}],func:[{n:'a',v:A,s:'live'},{n:'b',v:5,s:'live'}],msg:'매개변수 a, b에 값이 복사되어 들어감'},
+      {line:1,main:[{n:'r',v:'?',s:''}],func:[{n:'a',v:A,s:'live'},{n:'b',v:5,s:'live'}],msg:'return a + b; → '+A+' + 5 = '+sum+' 을 돌려줌'},
+      {line:5,main:[{n:'r',v:sum,s:'changed'}],func:[{n:'a',v:A,s:'gone'},{n:'b',v:5,s:'gone'}],msg:'함수가 끝나면 a, b는 사라지고 결과만 r에 담김'},
+      {line:6,main:[{n:'r',v:sum,s:'live'}],func:[],msg:'cout << r; → 화면에 '+sum+' 출력'}
+    ];
+  }
+  function boxes(host,list){
+    host.textContent='';
+    if(!list.length){host.appendChild(el('div','small','(없음)'));return;}
+    list.forEach(function(b){
+      var w=el('div','membox '+(b.s||''));
+      w.appendChild(el('span','mname',b.n));
+      w.appendChild(el('span','mval',String(b.v)));
+      host.appendChild(w);
+    });
+  }
+  function render(){
+    var A=parseInt(slider.value,10);chip.textContent=A;
+    var ST=steps(A);
+    if(cur>ST.length-1)cur=ST.length-1;
+    var st=ST[cur];
+    var html='';
+    LINES.forEach(function(l,i){
+      var text=l.replace('A',String(A));
+      html+='<span class="'+(i===st.line?'hl':'ln')+'">'+window.hl(text)+'</span>';
+    });
+    codeEl.innerHTML=html;
+    boxes(mainEl,st.main);boxes(funcEl,st.func);
+    out.textContent=st.msg+'\n진행: '+(cur+1)+' / '+ST.length+' 단계';
+    document.getElementById('fnPrev').disabled=(cur===0);
+    document.getElementById('fnNext').disabled=(cur===ST.length-1);
+  }
+  slider.addEventListener('input',function(){cur=0;render()});
+  document.getElementById('fnNext').addEventListener('click',function(){cur++;render()});
+  document.getElementById('fnPrev').addEventListener('click',function(){cur--;render()});
+  document.getElementById('fnReset').addEventListener('click',function(){cur=0;render()});
+  render();
+})();
+
+/* ===== 3-2 값/참조 전달 ===== */
+(function(){
+  var d=document.querySelector('[data-demo="byref"]');
+  var sel=d.querySelector('select[data-f="mode"]');
+  var mainEl=document.getElementById('brMain'),funcEl=document.getElementById('brFunc'),out=document.getElementById('brOut');
+  var cur=0;
+  function steps(mode){
+    if(mode==='value')return [
+      {main:{v:10,s:'live'},func:null,msg:'main에 int n = 10; — 상자 하나가 생겼습니다.'},
+      {main:{v:10,s:'live'},func:{v:10,s:'live',lbl:'x (복사본)'},msg:'tryChange(n) 호출 → n의 값 10이 x에 복사됩니다. 별개의 상자입니다.'},
+      {main:{v:10,s:'live'},func:{v:999,s:'changed',lbl:'x (복사본)'},msg:'x = 999; → 복사본만 바뀝니다. 원본 n은 그대로 10.'},
+      {main:{v:10,s:'live'},func:{v:999,s:'gone',lbl:'x (소멸)'},msg:'함수가 끝나면 복사본 x는 사라집니다.'},
+      {main:{v:10,s:'changed'},func:null,msg:'출력 → "값 전달 후: 10"  ❗ 원본은 바뀌지 않았습니다.'}
+    ];
+    return [
+      {main:{v:10,s:'live'},func:null,msg:'main에 int n = 10; — 상자 하나가 생겼습니다.'},
+      {main:{v:10,s:'live'},func:{v:10,s:'ref',lbl:'x → n 의 다른 이름'},msg:'realChange(n) 호출 → 복사하지 않고 n 상자 자체를 가리킵니다.'},
+      {main:{v:999,s:'changed'},func:{v:999,s:'ref',lbl:'x → n 의 다른 이름'},msg:'x = 999; → x가 곧 n이므로 원본이 바뀝니다.'},
+      {main:{v:999,s:'live'},func:null,msg:'함수 종료. 가리키던 이름만 사라지고 값은 남습니다.'},
+      {main:{v:999,s:'changed'},func:null,msg:'출력 → "참조 전달 후: 999"  ✅ 원본이 바뀌었습니다.'}
+    ];
+  }
+  function render(){
+    var ST=steps(sel.value);
+    if(cur>ST.length-1)cur=ST.length-1;
+    var st=ST[cur];
+    mainEl.textContent='';
+    var w=el('div','membox '+st.main.s);
+    w.appendChild(el('span','mname','int n'));
+    w.appendChild(el('span','mval',String(st.main.v)));
+    mainEl.appendChild(w);
+    funcEl.textContent='';
+    if(!st.func)funcEl.appendChild(el('div','small','(함수가 실행 중이 아닙니다)'));
+    else{
+      var f=el('div','membox '+st.func.s);
+      f.appendChild(el('span','mname',st.func.lbl));
+      f.appendChild(el('span','mval',String(st.func.v)));
+      funcEl.appendChild(f);
+    }
+    out.textContent=st.msg+'\n진행: '+(cur+1)+' / '+ST.length+' 단계';
+    document.getElementById('brPrev').disabled=(cur===0);
+    document.getElementById('brNext').disabled=(cur===ST.length-1);
+  }
+  sel.addEventListener('change',function(){cur=0;render()});
+  document.getElementById('brNext').addEventListener('click',function(){cur++;render()});
+  document.getElementById('brPrev').addEventListener('click',function(){cur--;render()});
+  document.getElementById('brReset').addEventListener('click',function(){cur=0;render()});
+  render();
+})();
+
+/* ===== 4-2 구조체 카드 ===== */
+(function(){
+  var d=document.querySelector('[data-demo="structcard"]');
+  var ins=d.querySelectorAll('[data-f]');
+  var card=document.getElementById('scCard'),code=document.getElementById('scCode');
+  function render(){
+    var v={};ins.forEach(function(e){v[e.getAttribute('data-f')]=e.value});
+    var kor=readInt(v.kor,0,100),math=readInt(v.math,0,100);
+    card.textContent='';
+    if(kor===null||math===null||!v.name.trim()||v.name.length>50||/[\x00-\x1F\x7F]/.test(v.name)){card.textContent='※ 이름(1~50자)과 0~100 정수 점수를 입력하세요.';code.textContent='유효한 입력을 기다리는 중';return;}
+    var nameLiteral=cppString(v.name);
+    var box=el('div','structcard');
+    box.appendChild(el('div','sc-head','Student s;'));
+    [['string name',nameLiteral],['int korean',String(kor)],['int math',String(math)]].forEach(function(p){
+      var r=el('div','sc-row');
+      r.appendChild(el('span','k',p[0]));
+      r.appendChild(el('span','v',p[1]));
+      box.appendChild(r);
+    });
+    var r2=el('div','sc-row calc');
+    r2.appendChild(el('span','k','s.korean + s.math'));
+    r2.appendChild(el('span','v',String(kor+math)));
+    box.appendChild(r2);
+    card.appendChild(box);
+    code.innerHTML=window.hl(
+      'Student s{};\n'+
+      's.name = '+nameLiteral+';\n'+
+      's.korean = '+kor+';\n'+
+      's.math = '+math+';\n\n'+
+      '// 같은 값의 다른 객체를 한 번에 초기화\n'+
+      'Student t = {'+nameLiteral+', '+kor+', '+math+'};\n\n'+
+      'cout << s.name << " 총점 "\n'+
+      '     << s.korean + s.math;   // '+(kor+math));
+  }
+  ins.forEach(function(e){e.addEventListener('input',render)});
+  render();
+})();
+
+/* ===== 4-3 구조체 배열 랭킹 ===== */
+(function(){
+  var INIT=[{name:'민준',k:90,m:85},{name:'서연',k:95,m:100},{name:'지후',k:70,m:75},{name:'하윤',k:88,m:92}];
+  var data=INIT.map(function(s){return {name:s.name,k:s.k,m:s.m}});
+  var tbl=document.getElementById('rkEdit'),out=document.getElementById('rkOut');
+  var sorted=false, allInputs=[], cells=[];
+  function update(){
+    var invalid=allInputs.some(function(x){return readInt(x.value,0,100)===null});
+    allInputs.forEach(function(x){x.setAttribute('aria-invalid',String(readInt(x.value,0,100)===null))});
+    document.getElementById('rkSort').disabled=invalid;
+    data.forEach(function(s,i){
+      var rank=sorted?(i>0 && s.k+s.m===data[i-1].k+data[i-1].m?cells[i-1].rank.textContent:(i+1)+'등'):'['+i+']';
+      cells[i].rank.textContent=rank;
+      cells[i].total.textContent=invalid?'—':String(s.k+s.m);
+    });
+    if(invalid){out.textContent='※ 모든 점수는 0~100 사이의 정수입니다. 유효한 값으로 수정한 뒤 정렬하세요.';return;}
+    var best=0;
+    for(var i2=1;i2<data.length;i2++)if(data[i2].k+data[i2].m>data[best].k+data[best].m)best=i2;
+    var txt='Student arr['+data.length+'] = {\n';
+    txt+=data.map(function(s){return '    {'+cppString(s.name)+', '+s.k+', '+s.m+'}'}).join(',\n');
+    txt+='\n};\n\n최고 총점: '+data[best].name+' ('+(data[best].k+data[best].m)+'점)\n';
+    out.textContent=txt+(sorted?'\n정렬 완료 — 총점 내림차순, 동점은 공동 순위입니다.':'\n"총점순으로 정렬 실행"을 누르면 구조체가 통째로 이동합니다.');
+  }
+  function render(){
+    tbl.textContent='';allInputs=[];cells=[];
+    var head=el('tr');
+    ['','name','korean','math','총점'].forEach(function(h){head.appendChild(el('th',null,h))});
+    tbl.appendChild(head);
+    data.forEach(function(s,i){
+      var tr=el('tr'),rank=el('td','rank'),total=el('td','rank');
+      cells.push({rank:rank,total:total});
+      tr.appendChild(rank);tr.appendChild(el('td',null,s.name));
+      [['k',s.k],['m',s.m]].forEach(function(p){
+        var td=el('td'),inp=document.createElement('input');
+        inp.type='number';inp.className='g2cell';inp.value=p[1];inp.style.width='70px';inp.min=0;inp.max=100;inp.step=1;
+        inp.setAttribute('aria-label',s.name+' '+p[0]);allInputs.push(inp);
+        inp.addEventListener('input',function(){
+          var v=readInt(inp.value,0,100);
+          if(v!==null)s[p[0]]=v;
+          sorted=false;update(); // 입력란을 재생성하지 않아 포커스와 커서 유지
+        });
+        td.appendChild(inp);tr.appendChild(td);
+      });
+      tr.appendChild(total);tbl.appendChild(tr);
+    });
+    update();
+  }
+  document.getElementById('rkSort').addEventListener('click',function(){
+    if(allInputs.some(function(x){return readInt(x.value,0,100)===null}))return;
+    for(var i=0;i<data.length-1;i++)
+      for(var j=0;j<data.length-1-i;j++)
+        if(data[j].k+data[j].m < data[j+1].k+data[j+1].m){
+          var t=data[j];data[j]=data[j+1];data[j+1]=t;
+        }
+    sorted=true;render();
+  });
+  document.getElementById('rkReset').addEventListener('click',function(){
+    data=INIT.map(function(s){return {name:s.name,k:s.k,m:s.m}});sorted=false;render();
+  });
+  render();
+})();
+
+/* ===== 퀴즈 ===== */
+(function(){
+  var QS=[
+    {q:'크기가 5인 배열 <code>int a[5];</code> 에서 마지막 칸의 번호는?',
+     opts:['a[5]','a[4]','a[1]','a[0]'],ans:1,
+     ex:'인덱스는 <b>0부터</b> 시작하므로 0,1,2,3,4 입니다. <code>a[5]</code>는 존재하지 않는 칸이라 접근하면 정의되지 않은 동작이 발생합니다.'},
+
+    {q:'다음 배열의 내용은?',code:'int c[5] = {1, 2};',
+     opts:['1 2 1 2 1','1 2 0 0 0','1 2 쓰레기값 3개','컴파일 에러'],ans:1,
+     ex:'일부만 초기화하면 <b>나머지는 0</b>으로 채워집니다. 반대로 초기화하지 않은 지역 int 배열은 원소 값이 불확정이며 읽으면 안 됩니다. 전역 또는 static 배열은 기본적으로 0으로 초기화됩니다.'},
+
+    {q:'원소가 하나 이상인 배열의 최댓값을 구할 때 <code>maxv</code>의 초기값으로 가장 적절한 것은?',
+     opts:['0','1','a[0]','100'],ans:2,
+     ex:'0으로 두면 배열이 전부 음수일 때 답이 틀립니다. <b>배열의 첫 원소</b>로 시작하면 어떤 값이 와도 안전합니다.'},
+
+    {q:'<code>string s = "Hello";</code> 일 때 <code>s[s.length()-1]</code> 의 값은?',
+     opts:["'H'","'l'","'o'","'\\0'"],ans:2,
+     ex:'길이가 5이므로 <code>s[4]</code>, 즉 마지막 글자 <b>\'o\'</b> 입니다. 문자열도 배열처럼 0번부터 셉니다.'},
+
+    {q:'공백이 포함된 한 줄 전체를 입력받으려면?',
+     opts:['cin &gt;&gt; s;','getline(cin, s);','cin.get(s);','scanf(s);'],ans:1,
+     ex:'<code>cin &gt;&gt;</code>는 공백에서 끊깁니다. 한 줄 전체는 <b>getline(cin, s)</b>. 앞서 cin &gt;&gt; 입력을 했고 다음 줄 전체를 읽으려면 <code>cin.ignore(numeric_limits&lt;streamsize&gt;::max(), &#39;\\n&#39;)</code>로 현재 줄의 나머지를 버릴 수 있습니다. &lt;limits&gt; 헤더가 필요합니다.'},
+
+    {q:'다음 코드의 출력은?',code:'#include <iostream>\nusing namespace std;\nvoid f(int x) { x = 100; }\nint main() {\n    int n = 7;\n    f(n);\n    cout << n;\n}',
+     opts:['100','7','0','컴파일 에러'],ans:1,
+     ex:'매개변수가 <code>int x</code>이므로 <b>값이 복사</b>됩니다. 복사본만 100이 되고 원본 n은 <b>7</b> 그대로입니다. 바꾸려면 <code>int &amp;x</code>로 선언해야 합니다.'},
+
+    {q:'참조를 이용해 두 int 변수의 원본 값을 교환하는 함수의 매개변수 선언은?',
+     opts:['void swap(int a, int b)','void swap(int &amp;a, int &amp;b)','void swap(int a[], int b[])','int swap(int a, int b)'],ans:1,
+     ex:'값 전달로는 복사본만 교환되고 원본은 그대로입니다. <b>참조(&amp;)</b>로 받아 원본끼리 바꿀 수 있습니다. 포인터를 이용한 다른 방식도 있습니다.'},
+
+    {q:'길이 정보가 따로 없는 기본 배열을 <code>int a[]</code> 매개변수로 받아 전체를 순회할 때 함께 전달할 것은?',
+     opts:['배열의 자료형','배열의 크기(개수)','배열의 주소','아무것도 필요 없다'],ans:1,
+     ex:'<code>int a[]</code> 매개변수는 실제로 int*로 조정됩니다. 주소만으로는 길이를 알 수 없어 <b>개수를 따로</b> 전달합니다. std::array나 배열 참조를 이용하면 크기 정보를 유지할 수도 있습니다.'},
+
+    {q:'구조체 정의에서 빠뜨리기 쉬운 것은?',code:'struct Student {\n    string name;\n    int score;\n}',
+     opts:['마지막 중괄호 뒤의 세미콜론','public 키워드','return 0;','#include &lt;struct&gt;'],ans:0,
+     ex:'구조체 정의는 <b>선언문</b>이므로 닫는 중괄호 뒤에 <code>;</code>가 필요합니다. 함수와 달라서 가장 흔한 실수입니다.'},
+
+    {q:'<code>Student arr[3];</code> 에서 인덱스 1 (두 번째 학생)의 이름에 접근하는 표현은?',
+     opts:['arr.name[1]','arr[1].name','arr->name[1]','name[1].arr'],ans:1,
+     ex:'먼저 <b>배열에서 꺼내고(arr[1])</b> 그다음 <b>멤버에 접근(.name)</b> 합니다. 순서가 핵심입니다.'}
+  ];
+  var rotations=[0,3,1,2,0,3,2,1,0,3];
+  QS.forEach(function(q,i){var r=rotations[i]%q.opts.length;q.opts=q.opts.slice(r).concat(q.opts.slice(0,r));q.ans=(q.ans-r+q.opts.length)%q.opts.length;});
+  var box=document.getElementById('quizBox'),picked=[],graded=false;
+  function updateProgress(){
+    var n=picked.filter(function(x){return x!==-1}).length;
+    document.getElementById('quizProgress').textContent='응답 '+n+' / '+QS.length;
+    document.getElementById('quizGrade').disabled=graded||n!==QS.length;
+  }
+  function build(){
+    box.textContent='';
+    picked=new Array(QS.length).fill(-1);graded=false;
+    QS.forEach(function(item,qi){
+      var w=el('div','q');
+      w.appendChild(el('div','q-num','Q'+(qi+1)));
+      var t=el('p','q-text');t.innerHTML=item.q;w.appendChild(t);
+      if(item.code){var c=el('div','q-code');c.innerHTML=window.hl(item.code);w.appendChild(c);}
+      var ow=el('div','opts');
+      item.opts.forEach(function(op,oi){
+        var o=el('button','opt');o.type='button';o.setAttribute('aria-pressed','false');
+        o.appendChild(el('span','mk',String.fromCharCode(9312+oi)));
+        var tx=el('span');tx.innerHTML=op;o.appendChild(tx);
+        o.addEventListener('click',function(){
+          if(w.dataset.done)return;
+          ow.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel');x.setAttribute('aria-pressed','false')});
+          o.classList.add('sel');o.setAttribute('aria-pressed','true');picked[qi]=oi;updateProgress();
+        });
+        ow.appendChild(o);
+      });
+      w.appendChild(ow);
+      var ex=el('div','explain');ex.innerHTML='<b>해설 &middot;</b> '+item.ex;w.appendChild(ex);
+      box.appendChild(w);
+    });
+    document.getElementById('scoreBox').classList.remove('show');updateProgress();
+  }
+  document.getElementById('quizGrade').addEventListener('click',function(){
+    if(graded||picked.some(function(x){return x===-1}))return;
+    graded=true;updateProgress();
+    var right=0;
+    box.querySelectorAll('.q').forEach(function(w,qi){
+      w.dataset.done='1';
+      w.querySelectorAll('.opt').forEach(function(o,oi){
+        o.classList.remove('sel');o.disabled=true;
+        if(oi===QS[qi].ans)o.classList.add('correct');
+        else if(oi===picked[qi])o.classList.add('wrong');
+      });
+      if(picked[qi]===QS[qi].ans)right++;
+      w.querySelector('.explain').classList.add('show');
+    });
+    var sb=document.getElementById('scoreBox');
+    sb.textContent='';
+    sb.appendChild(el('div','big',right+' / '+QS.length));
+    sb.appendChild(el('div',null,
+      right===10?'완벽합니다! 정렬·탐색 알고리즘으로 넘어가도 좋습니다.':
+      right>=8?'잘했어요! 해설을 복습하고 다음 단계로 넘어가세요.':
+      right>=7?'잘했어요. 틀린 문제의 해설을 다시 읽어 보세요.':
+      right>=5?'조금만 더! 배열과 함수 실습을 다시 돌려 보세요.':
+               '처음부터 예제를 하나씩 직접 실행하며 복습합시다.'));
+    sb.classList.add('show');
+    sb.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  document.getElementById('quizReset').addEventListener('click',function(){
+    build();window.scrollTo({top:0,behavior:'smooth'});
+  });
+  build();
+})();
+</script>
+</body>
+</html>
