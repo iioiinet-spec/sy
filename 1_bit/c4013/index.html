@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>세영코딩연구소 | 코드업 4013 진법 변환 C/C++</title>
+<style>
+:root{--ink:#19344d;--muted:#526b80;--blue:#155bb7;--line:#d4dfea;--paper:#f4f7fb;--green:#087750}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 "Malgun Gothic","Noto Sans KR",system-ui,sans-serif}header{background:#163650;color:white;padding:26px 18px}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:15px}header strong{font-size:20px;letter-spacing:2px}h1{font-size:clamp(25px,4vw,37px);margin:4px 0;line-height:1.3}h2{font-size:24px;margin:0 0 12px}h3{font-size:19px;margin:16px 0 7px}p{margin:8px 0}.wrap{max-width:1100px;margin:auto}main{padding:18px 14px 40px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:21px;margin:0 0 15px;box-shadow:0 3px 10px #17344a08}.row,.buttons,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}nav{margin-bottom:15px}.buttons{margin:12px 0}button{font:inherit;font-weight:700;color:var(--ink);background:white;border:1px solid #95acc3;border-radius:9px;padding:9px 14px;cursor:pointer}button:hover{background:#e5efff}button.primary,button[aria-selected=true],button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid #d79100;outline-offset:2px}.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.metric{background:#eaf1f8;border-radius:10px;padding:12px;min-width:0}.metric b{display:block;color:#194e86;font:700 clamp(17px,3.2vw,27px)/1.45 Consolas,monospace;overflow-wrap:anywhere}.metric span{color:var(--muted);font-size:14px}.metric.active{background:#def3e8;outline:2px solid #19855c}.metric.active b{color:#087750}.formula{padding:13px 16px;background:#e8f2ff;border-left:5px solid var(--blue);border-radius:8px;font-size:20px;font-weight:bold;margin:12px 0;overflow-wrap:anywhere}.status{background:#f0f5fa;border:1px solid #e1eaf2;border-radius:10px;padding:13px 15px}.small{font-size:14px;color:var(--muted)}.error{color:#aa2630;font-weight:700}.success{color:var(--green);font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.tiles{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0;min-height:44px;align-items:center}.tile{background:#eaf2fc;color:#16477e;border:1px solid #c4d9f0;border-radius:9px;padding:7px 10px;min-width:40px;text-align:center;font-size:22px;font-weight:700}.tile b{display:block;font-size:24px}.tile small{display:block;font-size:12px;color:#496177;font-weight:400}.tile.new{background:#fff0b7;border-color:#d39a16}.tile.final{background:#ddf2e8;border-color:#7bb99d;color:#075c42}.tile.pale{background:#f0f3f6;color:#64788b}input[type=number],input[type=text]{border:1px solid #99afc4;background:#fbfdff;color:var(--ink);border-radius:9px;font:inherit;padding:9px 12px;max-width:100%}input[type=range]{width:100%;accent-color:var(--blue);margin:12px 0}.scroller{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#e3edf7;color:#183b60}tr.active{background:#fff0ba;font-weight:bold}tr.future{color:#8694a3}pre{margin:12px 0;background:#142c42;color:#f1f6ff;border-radius:10px;padding:16px;overflow:auto;font:14px/1.5 Consolas,monospace;tab-size:4}code{font-family:Consolas,monospace}.code-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.calc{font:700 clamp(20px,4vw,29px)/1.5 Consolas,monospace;color:#1b4e85}.quiz-input{width:100%;font:inherit;margin:4px 0 12px}.quiz-row{margin:12px 0}.table-hint{margin-top:8px}.digits{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.digits button{font-size:18px;padding:6px 4px}.digits button span{font-size:12px;display:block;font-weight:400}.resulttext{font-size:23px;font-weight:bold;color:var(--green);font-family:Consolas,monospace;overflow-wrap:anywhere}footer{text-align:center;border-top:1px solid var(--line);padding:20px;color:var(--muted);font-size:14px}ol{padding-left:24px}li{margin:8px 0}[hidden]{display:none!important}@media(max-width:650px){header .wrap{display:block}header button{margin-top:10px}.card{padding:14px}body{font-size:16px}nav button{flex:1 1 43%;padding:8px}.grid{grid-template-columns:1fr}.metric-grid{grid-template-columns:1fr}.metric b{font-size:24px}.digits{grid-template-columns:repeat(4,1fr)}.tile{font-size:20px;min-width:36px}button{padding:7px 10px}.formula{font-size:17px}}@media print{body,header{background:white;color:#111}header{border-bottom:2px solid #333;padding:10px 0}nav,.screenonly{display:none!important}.panel[hidden]{display:block!important}.panel{break-before:page}#lab{break-before:auto}.card{break-inside:avoid;box-shadow:none;border:1px solid #999;padding:12px}pre{background:#fff;color:#111;border:1px solid #aaa;white-space:pre-wrap;font-size:9pt}.grid{display:block}}
+</style></head><body>
+<header><div class="wrap"><div><strong>SCM</strong><h1>코드업 4013 · 진법 변환</h1>C / C++ · 나눗셈과 나머지 · 함수</div><button id="print" class="screenonly">학습자료 인쇄</button></div></header>
+<main class="wrap">
+<nav role="tablist" aria-label="학습 메뉴"><button role="tab" data-tab="lab" aria-selected="true">1. 변환 실습</button><button role="tab" data-tab="concept" aria-selected="false">2. 진법 원리</button><button role="tab" data-tab="c" aria-selected="false">3. C 코드</button><button role="tab" data-tab="cpp" aria-selected="false">4. C++ 코드</button><button role="tab" data-tab="quiz" aria-selected="false">5. 확인 문제</button></nav>
+<section class="panel" id="lab">
+<div class="card"><h2>10진수를 입력하세요</h2><p class="small">코드업 입력 범위: 1~32,767</p><div class="row"><input id="num" type="number" min="1" max="32767" step="1" value="15" aria-label="10진수 입력"><button class="primary" id="run">변환 시작</button></div><div class="buttons screenonly"><button data-example="15">예제 15</button><button data-example="26">예제 26</button><button data-example="255">예제 255</button><button data-example="32767">최댓값</button><button id="random">무작위 수</button></div><p id="error" role="alert" class="error"></p><p id="inputInfo" class="small"></p><div class="metric-grid"><div class="metric" id="m2"><span>2진수</span><b id="out2"></b></div><div class="metric" id="m8"><span>8진수</span><b id="out8"></b></div><div class="metric" id="m16"><span>16진수</span><b id="out16"></b></div></div></div>
+<div class="card"><h2>나눗셈 과정 시뮬레이션</h2><div class="row screenonly"><button data-base="2" aria-pressed="true">2진수</button><button data-base="8" aria-pressed="false">8진수</button><button data-base="16" aria-pressed="false">16진수</button></div>
+<div class="row" style="justify-content:space-between"><b id="phase"></b><span id="progress" class="small"></span></div><input id="seek" type="range" min="0" max="1" value="0" aria-label="나눗셈 단계" class="screenonly"><div class="buttons screenonly"><button id="first">처음</button><button id="prev">이전</button><button id="next" class="primary">다음</button><button id="last">최종 결과</button><button id="play">자동 재생</button></div><div id="detail" class="status" aria-live="polite"></div>
+<h3>나머지 저장 순서 (낮은 자리부터)</h3><div id="stack" class="tiles"></div><h3>역순으로 읽은 값 (높은 자리부터)</h3><div id="reverse" class="tiles"></div><p id="reverseInfo" class="small"></p><div class="scroller"><table><thead><tr><th>단계</th><th>현재 n</th><th>몫</th><th>나머지</th><th>문자</th></tr></thead><tbody id="steps"></tbody></table></div></div>
+<div class="card"><h2>자리값으로 검산하기</h2><p class="small">선택한 진법의 최종 숫자를 자리값으로 풀어 원래 10진수와 같음을 확인합니다.</p><div class="scroller"><table><thead><tr><th>자리</th><th>문자</th><th>숫자값</th><th>자리값</th><th>기여</th></tr></thead><tbody id="weights"></tbody></table></div><div id="check" class="formula"></div></div>
+<div class="card"><h2>채점 형식 출력</h2><pre id="judgeOutput"></pre><div class="buttons screenonly"><button id="copyOutput" class="primary">출력 복사</button><span id="outputStatus" role="status" class="small"></span></div></div>
+</section>
+<section class="panel" id="concept" hidden>
+<div class="card"><h2>1. 진법과 자리값</h2><table><thead><tr><th>진법</th><th>사용 기호</th><th>오른쪽부터 자리값</th></tr></thead><tbody><tr><td>2</td><td>0, 1</td><td>1, 2, 4, 8, …</td></tr><tr><td>8</td><td>0~7</td><td>1, 8, 64, 512, …</td></tr><tr><td>10</td><td>0~9</td><td>1, 10, 100, 1000, …</td></tr><tr><td>16</td><td>0~9, A~F</td><td>1, 16, 256, 4096, …</td></tr></tbody></table><h3>16진수 문자 대응표</h3><p>숫자 버튼을 눌러 10진수와 16진수의 대응 관계를 확인하세요.</p><div id="digits" class="digits"></div><div id="digitInfo" class="formula"></div><button id="digitTry" class="primary screenonly">이 값으로 변환 실습</button><p class="small">0은 문제의 입력 범위 밖이므로 실습 버튼은 1~15에서만 사용할 수 있습니다.</p></div>
+<div class="card"><h2>2. 왜 나머지를 역순으로 읽는가?</h2><p>N을 B로 나누면 N=B×몫+나머지입니다. 나머지는 B보다 작은 값으로, 가장 낮은 자리의 숫자입니다. 몫을 다시 나누면 그다음 낮은 자리의 숫자를 얻습니다.</p><div class="formula">N = r₀ + B×r₁ + B²×r₂ + …</div><p>예를 들어 26을 2로 반복해서 나누면 0, 1, 0, 1, 1이 순서대로 나옵니다. 이를 거꾸로 읽어야 11010이 됩니다.</p><div class="tiles"><div class="tile">0<small>1번째</small></div><div class="tile">1<small>2번째</small></div><div class="tile">0<small>3번째</small></div><div class="tile">1<small>4번째</small></div><div class="tile">1<small>5번째</small></div></div><div class="formula">0 1 0 1 1 → 역순 → 1 1 0 1 0</div><button id="example26" class="primary screenonly">26의 계산 과정을 실행</button></div>
+<div class="card"><h2>3. 한 개의 함수를 재사용하기</h2><p>변환 함수는 입력값 n과 진법 base를 매개변수로 받습니다. C와 C++ 모두 int 값 전달을 사용하므로, 함수 안에서 n을 나누어도 main의 입력값은 그대로입니다.</p><table><thead><tr><th>기능</th><th>C</th><th>C++</th></tr></thead><tbody><tr><td>저장 공간</td><td>char 배열</td><td>string</td></tr><tr><td>문자 추가</td><td>result[len++]</td><td>push_back</td></tr><tr><td>역순</td><td>--len</td><td>reverse</td></tr><tr><td>출력</td><td>printf / putchar</td><td>cout</td></tr></tbody></table><p>최대 입력 32767은 2¹⁵−1입니다. 따라서 2진수 15자리가 최대입니다. 각 진법에서 반복 횟수는 O(log N)입니다.</p></div>
+</section>
+<section class="panel" id="c" hidden><div class="card"><h2>정답 C 코드</h2><div class="buttons screenonly"><button id="copyC" class="primary">C 코드 복사</button><button id="downloadC">C 파일 저장</button><span id="cStatus" class="small" role="status"></span></div><pre><code id="cSource">#include &lt;stdio.h&gt;
+
+void print_base(int n, int base)
+{
+    const char digits[] = &quot;0123456789ABCDEF&quot;;
+    char result[16];
+    int len = 0;
+
+    do
+    {
+        result[len++] = digits[n % base];
+        n /= base;
+    } while (n &gt; 0);
+
+    printf(&quot;%d &quot;, base);
+
+    while (len &gt; 0)
+        putchar(result[--len]);
+
+    putchar(&#x27;\n&#x27;);
+}
+
+int main(void)
+{
+    int n;
+
+    scanf(&quot;%d&quot;, &amp;n);
+
+    print_base(n, 2);
+    print_base(n, 8);
+    print_base(n, 16);
+
+    return 0;
+}
+</code></pre></div><div class="card"><h2>C 코드 작성 단계</h2><ol><li><code>digits[]</code>에 나머지 0~15의 문자 기호를 저장한다.</li><li><code>result[len++] = digits[n % base]</code>로 낮은 자리부터 추가한다.</li><li><code>n /= base</code>로 몫을 다음 값으로 사용한다.</li><li><code>while (len &gt; 0)</code>에서 <code>result[--len]</code>을 출력한다.</li><li><code>print_base(n, 2)</code>, 8, 16으로 함수 재사용.</li></ol><p>최대 15자리이므로 result[16]이면 안전합니다. putchar는 한 문자씩 출력하므로 결과 배열에 널 문자를 붙이지 않아도 됩니다.</p><div class="buttons screenonly"><button id="cToLab" class="primary">변환 실습</button><button id="cToCpp">C++ 코드 비교</button></div></div></section>
+<section class="panel" id="cpp" hidden><div class="card"><h2>정답 C++ 코드</h2><div class="buttons screenonly"><button id="copyCpp" class="primary">C++ 코드 복사</button><button id="downloadCpp">C++ 파일 저장</button><span id="cppStatus" class="small" role="status"></span></div><pre><code id="cppSource">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+string convert_base(int n, int base)
+{
+    const string digits = &quot;0123456789ABCDEF&quot;;
+    string result;
+
+    do
+    {
+        result.push_back(digits[n % base]);
+        n /= base;
+    } while (n &gt; 0);
+
+    reverse(result.begin(), result.end());
+
+    return result;
+}
+
+int main()
+{
+    int n;
+    cin &gt;&gt; n;
+
+    cout &lt;&lt; &quot;2 &quot; &lt;&lt; convert_base(n, 2) &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; &quot;8 &quot; &lt;&lt; convert_base(n, 8) &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; &quot;16 &quot; &lt;&lt; convert_base(n, 16) &lt;&lt; &#x27;\n&#x27;;
+
+    return 0;
+}
+</code></pre></div><div class="card"><h2>C++ 코드 작성 단계</h2><ol><li><code>string result</code>로 빈 문자열을 만든다.</li><li><code>result.push_back(digits[n % base])</code>로 문자를 추가한다.</li><li>나머지 저장 후 <code>n /= base</code>를 수행한다.</li><li><code>reverse(result.begin(), result.end())</code>로 순서를 바꾼다.</li><li><code>return result</code>로 완성 문자열을 반환하고 <code>cout</code>으로 출력한다.</li></ol><p>reverse를 사용하기 위해 algorithm 헤더를 포함합니다. string은 길이를 자동으로 관리하고, C++98 이상에서 컴파일됩니다.</p><div class="buttons screenonly"><button id="cppToLab" class="primary">변환 실습</button><button id="cppToC">C 코드 비교</button></div></div></section>
+<section class="panel" id="quiz" hidden><div class="card"><h2>진법 변환 연습</h2><p>각 문제의 진법에 맞는 정답을 입력하고 채점하세요. 16진수 문자는 대소문자를 모두 인정하지만 채점 사이트에는 대문자로 출력합니다.</p><form id="quizForm"><div id="questions"></div><div class="buttons screenonly"><button class="primary" type="submit">채점 및 해설</button><button type="reset">다시 풀기</button></div></form><div id="quizResult" aria-live="polite"></div></div></section>
+</main><footer><strong>세영코딩연구소 - Ph.D KIM</strong><a href="https://codeup.kr/problem.php?id=4013" target="_blank" rel="noopener">코드업 문제 원문</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),DIGITS='0123456789ABCDEF',fmt=n=>n.toLocaleString('ko-KR');
+function parse(s){if(!/^\d+$/.test(String(s).trim()))throw Error('1~32767 사이의 정수를 입력하세요.');const n=Number(s);if(!Number.isInteger(n)||n<1||n>32767)throw Error('1~32767 사이의 정수를 입력하세요.');return n;}
+function convert(n,base){const steps=[],chars=[];let q=n;do{const r=q%base,m=Math.floor(q/base);chars.push(DIGITS[r]);steps.push({n:q,q:m,r,ch:DIGITS[r]});q=m;}while(q>0);return {steps,chars,answer:chars.slice().reverse().join('')};}
+let state=null,base=2,step=0,timer=null,digit=15;
+function stop(){if(timer!==null){clearInterval(timer);timer=null;}$('play').textContent='자동 재생';}
+function tab(id){stop();for(const p of document.querySelectorAll('.panel'))p.hidden=p.id!==id;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===id));}
+function load(){stop();try{const n=parse($('num').value);state={n,2:convert(n,2),8:convert(n,8),16:convert(n,16)};step=0;$('error').textContent='';$('inputInfo').textContent='현재 계산하는 10진수: '+fmt(n);$('outputStatus').textContent='';for(const b of [2,8,16])$('out'+b).textContent=state[b].answer;$('judgeOutput').textContent=judgeText();render();}catch(e){$('error').textContent=e.message;$('inputInfo').textContent=state?'아래 결과는 마지막 정상 입력에 대한 계산입니다.':'';}}
+function judgeText(){return [2,8,16].map(b=>b+' '+state[b].answer).join('\n');}
+function preset(n,b){if(b)base=b;$('num').value=n;load();}
+function setBase(b){if(![2,8,16].includes(b))return;stop();base=b;step=0;render();}
+function jump(n){if(!state)return;step=Math.min(state[base].steps.length,Math.max(0,n));render();}
+function render(){if(!state)return;const z=state[base],len=z.steps.length,cur=step?z.steps[step-1]:null;
+ $('seek').max=len;$('seek').value=step;$('progress').textContent=step+' / '+len+'단계';$('phase').textContent=(step===0?'초기 상태':step===len?'계산 완료':step+'번째 나눗셈')+' · '+base+'진수';
+ $('first').disabled=$('prev').disabled=step===0;$('last').disabled=$('next').disabled=step===len;
+ for(const b of document.querySelectorAll('[data-base]'))b.setAttribute('aria-pressed',String(Number(b.dataset.base)===base));for(const b of [2,8,16])$('m'+b).className='metric'+(b===base?' active':'');
+ $('detail').innerHTML=cur?'<div class="calc">'+cur.n+' ÷ '+base+' = '+cur.q+' … '+cur.r+'</div><p>n % base = '+cur.r+' → digits['+cur.r+'] = <b>'+cur.ch+'</b></p><p>n / base = '+cur.q+(cur.q===0?' · 몫이 0이므로 반복 종료':' · 다음 나눗셈의 입력값')+'</p>':'<b>n = '+state.n+', base = '+base+'</b><p>나머지 배열은 비어 있습니다. 다음 버튼을 누르세요.</p>';
+ const arr=z.chars.slice(0,step);
+ $('stack').innerHTML=arr.length?arr.map((c,i)=>'<div class="tile '+(i===step-1?'new':'')+'"><small>['+i+']</small>'+c+'</div>').join(' '):'<span class="small">아직 저장한 문자가 없습니다.</span>';
+ const rev=arr.slice().reverse();$('reverse').innerHTML=rev.length?rev.map(c=>'<div class="tile final">'+c+'</div>').join(' '):'<span class="small">나머지가 저장되면 역순을 표시합니다.</span>';
+ $('reverseInfo').textContent=step===len?'최종 '+base+'진수: '+z.answer:step===0?'':'현재 나머지의 역순입니다. 아직 최종 출력은 아닙니다.';
+ $('steps').innerHTML=z.steps.map((a,i)=>'<tr class="'+(i===step-1?'active':i>=step?'future':'')+'"><td>'+(i+1)+'</td><td>'+(i<step?a.n:'—')+'</td><td>'+(i<step?a.q:'—')+'</td><td>'+(i<step?a.r:'—')+'</td><td>'+(i<step?a.ch:'—')+'</td></tr>').join('');
+ const vals=Array.from(z.answer,(c,i)=>{const exp=z.answer.length-1-i,v=DIGITS.indexOf(c),power=base**exp;return {c,v,exp,power,part:v*power};});
+ $('weights').innerHTML=vals.map(x=>'<tr><td>'+x.exp+'</td><td>'+x.c+'</td><td>'+x.v+'</td><td>'+base+'^'+x.exp+' = '+fmt(x.power)+'</td><td>'+fmt(x.part)+'</td></tr>').join('');
+ $('check').textContent=vals.map(x=>x.part).join(' + ')+' = '+fmt(vals.reduce((a,x)=>a+x.part,0))+' (10진수)';
+}
+function setDigit(d){digit=d;for(const b of document.querySelectorAll('[data-digit]'))b.setAttribute('aria-pressed',String(Number(b.dataset.digit)===d));$('digitInfo').textContent=d+' (10진수) = '+DIGITS[d]+' (16진수) / 2진수 '+convert(d,2).answer;$('digitTry').disabled=d===0;}
+async function copy(s,id){try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(s);else{const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error();}$(id).textContent='복사했습니다.';}catch(e){$(id).textContent='복사가 제한되었습니다. 텍스트를 직접 선택해 복사하세요.';}}
+function download(s,name){const u=URL.createObjectURL(new Blob([s],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>tab(b.dataset.tab);
+for(const b of document.querySelectorAll('[data-example]'))b.onclick=()=>preset(Number(b.dataset.example));
+for(const b of document.querySelectorAll('[data-base]'))b.onclick=()=>setBase(Number(b.dataset.base));
+$('print').onclick=()=>window.print();$('run').onclick=load;$('num').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();load();}};$('random').onclick=()=>preset(1+Math.floor(Math.random()*32767));
+$('first').onclick=()=>{stop();jump(0);};$('prev').onclick=()=>{stop();jump(step-1);};$('next').onclick=()=>{stop();jump(step+1);};$('last').onclick=()=>{stop();jump(state[base].steps.length);};$('seek').oninput=e=>{stop();jump(Number(e.target.value));};
+$('play').onclick=()=>{if(timer!==null){stop();return;}if(step===state[base].steps.length)jump(0);$('play').textContent='정지';timer=setInterval(()=>{jump(step+1);if(step===state[base].steps.length)stop();},650);};
+$('copyOutput').onclick=()=>copy(judgeText(),'outputStatus');$('copyC').onclick=()=>copy($('cSource').textContent,'cStatus');$('downloadC').onclick=()=>download($('cSource').textContent,'CODEUP_4013.c');$('copyCpp').onclick=()=>copy($('cppSource').textContent,'cppStatus');$('downloadCpp').onclick=()=>download($('cppSource').textContent,'CODEUP_4013.cpp');
+$('cToLab').onclick=$('cppToLab').onclick=()=>tab('lab');$('cToCpp').onclick=()=>tab('cpp');$('cppToC').onclick=()=>tab('c');
+$('digits').innerHTML=Array.from(DIGITS,(c,i)=>'<button data-digit="'+i+'" aria-pressed="false">'+c+'<span>10진수 '+i+'</span></button>').join('');$('digits').onclick=e=>{const b=e.target.closest('[data-digit]');if(b)setDigit(Number(b.dataset.digit));};$('digitTry').onclick=()=>{if(digit>0){tab('lab');preset(digit,16);}};$('example26').onclick=()=>{tab('lab');preset(26,2);};setDigit(15);
+const qs=[[8,2],[26,2],[26,8],[26,16],[255,16],[32767,8]];$('questions').innerHTML=qs.map(([n,b],i)=>'<div class="quiz-row"><label for="q'+i+'"><b>'+(i+1)+'. '+n+' (10진수) → '+b+'진수</b></label><input class="quiz-input" id="q'+i+'" type="text" autocomplete="off" placeholder="변환한 숫자"></div>').join('');
+$('quizForm').onsubmit=e=>{e.preventDefault();const v=qs.map((q,i)=>$('q'+i).value.trim().toUpperCase());if(v.some(x=>!x)){$('quizResult').innerHTML='<p class="error">모든 문제에 답해 주세요.</p>';return;}let score=0,rows='';qs.forEach(([n,b],i)=>{const ans=convert(n,b),ok=v[i]===ans.answer;if(ok)score++;rows+='<tr><td>'+n+' → '+b+'진수</td><td>'+ans.chars.join(' ')+'</td><td>'+ans.answer+'</td><td class="'+(ok?'success':'error')+'">'+(ok?'정답':'오답')+'</td></tr>';});$('quizResult').innerHTML='<div class="formula">'+score+' / '+qs.length+' 정답</div><div class="scroller"><table><thead><tr><th>문제</th><th>나머지 저장 순서</th><th>역순 정답</th><th>채점</th></tr></thead><tbody>'+rows+'</tbody></table></div>';};$('quizForm').onreset=()=>{$('quizResult').innerHTML='';};
+load();
+</script></body></html>
