@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>그래프 완전정복 — C++로 배우는 표현과 탐색</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#0a1120; --bg-2:#0d1626;
+  --surface:#111c30; --surface-2:#16223b; --surface-3:#1b2a48;
+  --border:#28375c; --border-soft:#1c2844;
+  --text:#e9eefb; --text-dim:#93a5c7; --text-faint:#5c6d92;
+  --cyan:#4fd8cf; --cyan-dim:#2a7a72; --amber:#f7b955; --purple:#a596ff; --coral:#ff7a7a; --green:#6fe3a4;
+  --radius:12px; --mono:'JetBrains Mono', ui-monospace, 'Courier New', monospace; --sans:'Noto Sans KR', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;} }
+body{margin:0; background:var(--bg);
+  background-image:radial-gradient(ellipse 800px 500px at 15% -10%, rgba(79,216,207,0.10), transparent), radial-gradient(ellipse 700px 500px at 100% 10%, rgba(165,150,255,0.08), transparent);
+  color:var(--text); font-family:var(--sans); line-height:1.7; -webkit-font-smoothing:antialiased; overflow-x:hidden;}
+::selection{background:rgba(79,216,207,0.3); color:#fff;}
+a{color:var(--cyan);}
+h1,h2,h3,h4{font-family:var(--sans); font-weight:900; margin:0; letter-spacing:-0.01em;}
+code,.mono{font-family:var(--mono);}
+:focus-visible{outline:2px solid var(--amber); outline-offset:3px; border-radius:4px;}
+
+main{max-width:1040px; margin:0 auto; padding:0 24px 40px;}
+.step{padding:96px 0 40px; border-top:1px solid var(--border-soft); scroll-margin-top:20px;}
+.step:first-of-type{border-top:none;}
+.step-head{display:flex; align-items:baseline; gap:18px; margin-bottom:28px; flex-wrap:wrap;}
+.step-num{font-family:var(--mono); font-size:15px; color:var(--cyan); letter-spacing:0.15em; border:1px solid var(--cyan-dim); padding:4px 10px; border-radius:20px; background:rgba(79,216,207,0.06); flex:none;}
+.step-head h2{font-size:clamp(24px,3.4vw,34px);}
+.lead{color:var(--text-dim); font-size:17px; max-width:70ch; margin:0 0 26px;}
+p{color:var(--text-dim); font-size:15.5px;}
+
+.rail{position:fixed; left:20px; top:50%; transform:translateY(-50%); z-index:50; display:flex; flex-direction:column; gap:16px;}
+.rail button{background:none; border:none; cursor:pointer; display:flex; align-items:center; gap:10px; padding:4px 0; color:var(--text-faint); font-family:var(--mono); font-size:11px;}
+.rail .dot{width:9px; height:9px; border-radius:50%; border:1.5px solid var(--text-faint); transition:all .25s;}
+.rail .lbl{opacity:0; transform:translateX(-6px); transition:all .2s; white-space:nowrap; background:var(--surface); border:1px solid var(--border); padding:3px 8px; border-radius:6px;}
+.rail button:hover .lbl{opacity:1; transform:translateX(0);}
+.rail button.active .dot{background:var(--cyan); border-color:var(--cyan); box-shadow:0 0 0 3px rgba(79,216,207,0.15);}
+.rail button.active{color:var(--cyan);}
+@media (max-width:1180px){ .rail{display:none;} }
+
+.hero{position:relative; min-height:92vh; display:flex; flex-direction:column; justify-content:center; overflow:hidden; padding:60px 24px;}
+.hero-inner{max-width:1040px; margin:0 auto; width:100%; position:relative; z-index:2;}
+.eyebrow{font-family:var(--mono); font-size:12.5px; letter-spacing:0.25em; color:var(--cyan); text-transform:uppercase; margin-bottom:18px; display:flex; align-items:center; gap:10px;}
+.eyebrow::before{content:''; width:26px; height:1px; background:var(--cyan);}
+.hero h1{font-size:clamp(40px,7vw,78px); line-height:1.04; margin-bottom:22px;}
+.hero h1 span{color:var(--cyan);}
+.hero p.sub{color:var(--text-dim); font-size:clamp(15px,1.8vw,19px); max-width:56ch; margin-bottom:34px;}
+.hero-cta{display:flex; gap:14px; flex-wrap:wrap;}
+.btn{font-family:var(--mono); font-size:13.5px; font-weight:600; padding:13px 22px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:8px; transition:.18s;}
+.btn:hover{border-color:var(--cyan); color:var(--cyan); transform:translateY(-1px);}
+.btn.primary{background:var(--cyan); color:#04211d; border-color:var(--cyan);}
+.btn.primary:hover{background:#6be6dc; color:#04211d;}
+.hero-bg{position:absolute; inset:0; z-index:1; opacity:0.55; overflow:hidden;}
+.hero-bg svg{width:100%; height:100%;}
+.hero-bg .n{fill:var(--surface-2); stroke:var(--cyan-dim); stroke-width:1.4;}
+.hero-bg .e{stroke:var(--border); stroke-width:1.2;}
+.hero-bg .pulse{animation:pulse 3.4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.35;} 50%{opacity:1;}}
+.hero-bg .draw{stroke-dasharray:400; stroke-dashoffset:400; animation:draw 2.6s ease forwards;}
+@keyframes draw{to{stroke-dashoffset:0;}}
+
+.term-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:26px 0;}
+.term-card{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:16px 18px; min-width:0;}
+.term-card .t-name{font-family:var(--mono); color:var(--cyan); font-size:13px; margin-bottom:6px; letter-spacing:.02em;}
+.term-card .t-desc{font-size:13.6px; color:var(--text-dim);}
+
+.toggle-row{display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;}
+.toggle-row button{font-family:var(--mono); font-size:12.5px; padding:9px 16px; border-radius:20px; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); cursor:pointer; transition:.15s;}
+.toggle-row button.on{background:rgba(79,216,207,0.12); border-color:var(--cyan); color:var(--cyan);}
+.demo-panel{display:grid; grid-template-columns:1.1fr 0.9fr; gap:20px; align-items:stretch;}
+.demo-panel>*{min-width:0;}
+@media(max-width:760px){.demo-panel{grid-template-columns:1fr;}}
+.svg-card{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:14px; min-width:0;}
+.svg-card svg{width:100%; height:auto; display:block;}
+.info-card{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:18px 20px; font-size:14px; color:var(--text-dim); display:flex; flex-direction:column; justify-content:center; min-width:0;}
+.info-card b{color:var(--text);}
+.tnode{fill:var(--surface-3); stroke:var(--text-faint); stroke-width:1.6; cursor:pointer; transition:.15s;}
+.tnode:hover{stroke:var(--cyan);}
+.tnode.sel{stroke:var(--amber); fill:rgba(247,185,89,0.18);}
+.tlabel{fill:var(--text); font-family:var(--mono); font-size:13px; text-anchor:middle; pointer-events:none;}
+.tedge{stroke:var(--text-faint); stroke-width:2; stroke-linecap:round;}
+.tedge.hi{stroke:var(--amber); stroke-width:3;}
+
+.builder-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+.builder-grid>*{min-width:0;}
+@media(max-width:760px){.builder-grid{grid-template-columns:1fr;}}
+.array-scroll{overflow-x:auto; padding-bottom:6px; min-width:0;}
+.array-cells{display:flex; gap:4px; min-width:max-content;}
+.array-cell{width:44px; flex:none; text-align:center;}
+.array-cell .idx{font-family:var(--mono); font-size:10.5px; color:var(--text-faint); margin-bottom:4px;}
+.array-cell .val{font-family:var(--mono); font-size:13.5px; border:1px solid var(--border-soft); border-radius:6px; padding:8px 0; color:var(--text-dim); background:var(--surface-2);}
+.array-cell.used .val{color:var(--amber); border-color:var(--amber); background:rgba(247,185,89,0.1); font-weight:700;}
+.array-cell.hi .val{outline:2px solid var(--cyan);}
+.struct-box{display:flex; gap:0; border:1px solid var(--border-soft); border-radius:8px; overflow:hidden; margin-bottom:8px; font-family:var(--mono); font-size:12.5px;}
+.struct-box.hi{border-color:var(--amber);}
+.struct-box .f{padding:9px 12px; border-right:1px solid var(--border-soft); flex:1; min-width:0;}
+.struct-box .f:last-child{border-right:none;}
+.struct-box .flabel{color:var(--text-faint); font-size:10px; display:block; margin-bottom:3px;}
+.struct-box .fval{color:var(--text);}
+.struct-box .fval.null{color:var(--text-faint);}
+.struct-box .fval.ptr{color:var(--purple);}
+.matrix-wrap, .list-wrap{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:16px 18px; min-width:0;}
+.hint{font-size:12.5px; color:var(--text-faint); margin-top:10px;}
+.table-scroll{overflow-x:auto; margin-top:26px;}
+.compare-table{width:100%; border-collapse:collapse; font-size:13.8px; min-width:520px;}
+.compare-table th,.compare-table td{border:1px solid var(--border-soft); padding:10px 14px; text-align:left; color:var(--text-dim);}
+.compare-table th{color:var(--text); font-family:var(--mono); font-size:12.5px; background:var(--surface-2);}
+.compare-table td b{color:var(--text);}
+
+.tabs{display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap;}
+.tabs button{font-family:var(--mono); font-size:13px; padding:10px 18px; border-radius:9px 9px 0 0; border:1px solid var(--border-soft); border-bottom:none; background:var(--bg-2); color:var(--text-faint); cursor:pointer;}
+.tabs button.on{background:var(--surface); color:var(--cyan); border-color:var(--border);}
+.code-block{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); overflow:hidden; margin-bottom:16px; min-width:0;}
+.code-block .cb-head{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 16px; background:var(--surface-2); border-bottom:1px solid var(--border-soft); font-family:var(--mono); font-size:11.5px; color:var(--text-faint); letter-spacing:.05em;}
+.code-lines{padding:12px 0; overflow-x:auto;}
+.code-line{display:flex; white-space:pre; padding:1.5px 18px; font-family:var(--mono); font-size:13.4px; line-height:1.65;}
+.code-line .ln{color:var(--text-faint); width:26px; flex:none; user-select:none; text-align:right; margin-right:16px; opacity:.6;}
+.code-line.hl{background:rgba(247,185,89,0.14); box-shadow:inset 3px 0 0 var(--amber);}
+.tk-kw{color:#7fb4ff;} .tk-num{color:var(--amber);} .tk-str{color:var(--green);} .tk-cmt{color:var(--text-faint); font-style:italic;}
+.tk-pre{color:var(--purple);} .tk-id{color:var(--text);} .tk-punct{color:var(--text-dim);} .tk-op{color:var(--coral);} .tk-std{color:var(--cyan);}
+
+.step-reveal{display:flex; flex-direction:column; gap:0;}
+.reveal-item{display:none;}
+.reveal-item.shown{display:block; animation:fadein .4s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+.step-badge{display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:12px; color:var(--purple); margin:22px 0 10px;}
+.step-badge .num{width:22px; height:22px; border-radius:50%; background:rgba(165,150,255,0.15); border:1px solid var(--purple); display:flex; align-items:center; justify-content:center; font-size:11px; flex:none;}
+.next-btn{margin:16px 0 6px;}
+.full-toggle{background:none; border:1px dashed var(--border); color:var(--text-dim); font-family:var(--mono); font-size:12.5px; padding:9px 16px; border-radius:8px; cursor:pointer; margin-top:8px;}
+.full-toggle:hover{border-color:var(--cyan); color:var(--cyan);}
+.full-code{display:none; margin-top:14px;}
+.full-code.shown{display:block;}
+.cpp-note{background:rgba(79,216,207,0.07); border-left:3px solid var(--cyan); border-radius:0 8px 8px 0; padding:12px 16px; margin:14px 0; font-size:13.5px; color:var(--text-dim);}
+.cpp-note b{color:var(--cyan);}
+
+.dbg{display:grid; grid-template-columns:1.15fr 1fr; gap:18px;}
+.dbg>*{min-width:0;}
+@media(max-width:880px){.dbg{grid-template-columns:1fr;}}
+.dbg-left{display:flex; flex-direction:column; gap:14px; min-width:0;}
+.graph-svg-card{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:12px; min-width:0;}
+.graph-svg-card svg{width:100%; height:auto; display:block;}
+.gv-node{stroke-width:2; transition:fill .2s, stroke .2s;}
+.gv-node.default{fill:var(--surface-3); stroke:var(--text-faint);}
+.gv-node.oncall{fill:rgba(247,185,89,0.14); stroke:var(--amber); stroke-dasharray:4 3;}
+.gv-node.printed{fill:rgba(165,150,255,0.22); stroke:var(--purple);}
+.gv-node.current{fill:rgba(247,185,89,0.28); stroke:var(--amber);}
+.gv-label{fill:var(--text); font-family:var(--mono); font-size:13px; text-anchor:middle; pointer-events:none;}
+.gv-edge{stroke:var(--border); stroke-width:2; stroke-linecap:round; transition:.2s;}
+.gv-edge.used{stroke:var(--purple); stroke-width:2.6;}
+.gv-edge.active{stroke:var(--amber); stroke-width:3;}
+
+.controls{display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:12px 14px;}
+.controls button{font-family:var(--mono); font-size:12.5px; padding:8px 14px; border-radius:7px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); cursor:pointer;}
+.controls button:hover{border-color:var(--cyan); color:var(--cyan);}
+.controls button:disabled{opacity:.35; cursor:not-allowed;}
+.controls .spacer{flex:1;}
+.controls select{font-family:var(--mono); font-size:12px; background:var(--surface-2); color:var(--text-dim); border:1px solid var(--border); border-radius:6px; padding:6px 8px;}
+.status-line{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:13px 16px; font-family:var(--mono); font-size:13px; color:var(--cyan); min-height:20px;}
+
+.dbg-right{display:flex; flex-direction:column; gap:14px; min-width:0;}
+.panel{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:16px; min-width:0;}
+.panel h4{font-family:var(--mono); font-size:11.5px; letter-spacing:.1em; color:var(--text-faint); text-transform:uppercase; margin-bottom:12px;}
+.stack-list{display:flex; flex-direction:column-reverse; gap:6px; min-height:60px;}
+.stack-list .box,.queue-list .box{font-family:var(--mono); font-size:13.5px; padding:8px 12px; border-radius:7px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); text-align:center;}
+.stack-list .box:last-child,.queue-list .box:last-child{border-color:var(--amber); color:var(--amber);}
+.queue-list{display:flex; flex-direction:row; gap:6px; min-height:40px; flex-wrap:wrap;}
+.order-track{display:flex; gap:6px; flex-wrap:wrap; min-height:30px;}
+.order-track .chip{font-family:var(--mono); font-size:12.5px; padding:5px 10px; border-radius:14px; background:rgba(165,150,255,0.14); border:1px solid var(--purple); color:var(--purple);}
+.empty-hint{color:var(--text-faint); font-size:12.5px; font-family:var(--mono);}
+
+.quiz-card{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:20px 22px; margin-bottom:14px;}
+.quiz-card .q{font-weight:700; margin-bottom:12px; font-size:15px;}
+.quiz-opts{display:flex; flex-direction:column; gap:8px;}
+.quiz-opts button{text-align:left; font-family:var(--sans); font-size:14px; padding:10px 14px; border-radius:8px; border:1px solid var(--border-soft); background:var(--surface-2); color:var(--text-dim); cursor:pointer;}
+.quiz-opts button:hover{border-color:var(--cyan);}
+.quiz-opts button.correct{border-color:var(--green); background:rgba(111,227,164,0.12); color:var(--green);}
+.quiz-opts button.wrong{border-color:var(--coral); background:rgba(255,122,122,0.1); color:var(--coral);}
+.quiz-fb{font-size:13px; color:var(--text-faint); margin-top:10px; display:none;}
+.quiz-fb.shown{display:block;}
+
+footer.site{border-top:1px solid var(--border-soft); margin-top:60px; padding:34px 24px 60px; text-align:center;}
+.brand{font-family:var(--sans); font-weight:900; font-size:16px; color:var(--text); letter-spacing:-0.01em;}
+.brand span{color:var(--cyan);}
+.sub-line{font-family:var(--mono); font-size:12px; color:var(--text-faint); margin-top:6px;}
+.copyright{max-width:760px; margin:16px auto 0; padding:14px 18px; border:1px solid var(--border-soft); border-radius:var(--radius); background:var(--surface); font-size:12.8px; color:var(--text-dim); line-height:1.8; text-align:left;}
+.copyright b{color:var(--amber);}
+.copyright a.mailto{color:var(--cyan); font-weight:700; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px;}
+.copyright a.mailto:hover{color:#6be6dc; background:rgba(79,216,207,0.12); border-radius:4px;}
+.back-top{color:var(--cyan); text-decoration:none; font-family:var(--mono); font-size:12px;}
+
+@media print{
+  body{background:#fff; color:#111; overflow-x:visible;}
+  .rail,.hero-bg,.controls,.toggle-row,.tabs,.next-btn,.full-toggle,.back-top{display:none !important;}
+  .hero{min-height:auto; padding:0 0 18px; border-bottom:2px solid #111;}
+  .hero h1,.hero h1 span{color:#111; font-size:26pt;}
+  .hero p.sub,.lead,p,.hint,.term-card .t-desc{color:#333;}
+  .eyebrow{color:#111;}
+  .step{padding:26px 0 18px; break-before:page;}
+  .step:first-of-type{break-before:auto;}
+  .step-head h2,.step-num{color:#111;}
+  .svg-card,.info-card,.term-card,.code-block,.panel,.quiz-card,.graph-svg-card,.matrix-wrap,.status-line,.copyright{background:#fff; border:1px solid #999; break-inside:avoid;}
+  .code-line{color:#111;} .tk-kw{color:#0b4a8a;} .tk-std{color:#0b6b64;} .tk-str{color:#1d6b3c;} .tk-cmt{color:#666;} .tk-num{color:#8a5a00;} .tk-id,.tk-punct{color:#111;} .tk-op{color:#a32;}
+  .reveal-item{display:block !important;}
+  .full-code{display:none !important;}
+  .quiz-fb{display:block !important;}
+  .brand,.brand span{color:#111;} .copyright{color:#333;} .copyright b{color:#111;}
+  .copyright a.mailto{color:#111; text-decoration:underline;}
+  .copyright a.mailto::after{content:" (" attr(data-mail) ")"; font-weight:400;}
+  .compare-table{min-width:0;} .compare-table th,.compare-table td{color:#111; border-color:#999;}
+  .compare-table th{background:#eee;}
+}
+
+/* ===== 그래프편 전용 ===== */
+.gnode{fill:var(--surface-3); stroke:var(--text-faint); stroke-width:1.8; cursor:pointer; transition:.15s;}
+.gnode:hover{stroke:var(--cyan);}
+.gnode.sel{stroke:var(--amber); stroke-width:2.6; fill:rgba(247,185,89,0.18);}
+.gnode.nb{stroke:var(--cyan); fill:rgba(79,216,207,0.14);}
+.glabel{fill:var(--text); font-family:var(--mono); font-size:13px; text-anchor:middle; pointer-events:none;}
+.gedge{stroke:var(--text-faint); stroke-width:2; stroke-linecap:round; transition:.15s;}
+.gedge.hi{stroke:var(--amber); stroke-width:3;}
+
+.matrix-tbl{border-collapse:collapse; font-family:var(--mono); font-size:12.5px; margin:0 auto;}
+.matrix-tbl th,.matrix-tbl td{border:1px solid var(--border-soft); width:28px; height:28px; text-align:center; color:var(--text-faint); padding:0;}
+.matrix-tbl th{color:var(--text-dim); background:var(--surface-2); font-weight:700;}
+.matrix-tbl td.one{color:var(--amber); font-weight:700; background:rgba(247,185,89,0.08);}
+.matrix-tbl tr.rowhi th,.matrix-tbl tr.rowhi td{background:rgba(79,216,207,0.10);}
+.matrix-tbl tr.rowhi td.one{background:rgba(247,185,89,0.26); color:var(--amber); outline:1px solid var(--amber);}
+.matrix-tbl th.colhi{background:rgba(79,216,207,0.18); color:var(--cyan);}
+.matrix-tbl tr.rowhi th:first-child{background:rgba(79,216,207,0.18); color:var(--cyan);}
+
+.adj-list{list-style:none; margin:0; padding:0;}
+.adj-list li{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:7px 9px; border-radius:7px; font-family:var(--mono); font-size:13px; border:1px solid transparent;}
+.adj-list li.hi{border-color:var(--amber); background:rgba(247,185,89,0.08);}
+.adj-list .owner{color:var(--cyan); min-width:46px; font-weight:700;}
+.adj-list .nb-chip{display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:26px; padding:0 7px; border-radius:6px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);}
+.adj-list li.hi .nb-chip{border-color:var(--cyan); color:var(--cyan);}
+.adj-list .deg{margin-left:auto; color:var(--text-faint); font-size:11.5px;}
+
+.dist-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px;}
+.dist-cell{text-align:center; border:1px solid var(--border-soft); border-radius:7px; padding:6px 2px; background:var(--surface-2); font-family:var(--mono);}
+.dist-cell .v{font-size:10.5px; color:var(--text-faint);}
+.dist-cell .d{font-size:14px; font-weight:700; color:var(--text-faint);}
+.dist-cell.known .d{color:var(--cyan);}
+.dist-cell.just .d{color:var(--amber);}
+.dist-cell.just{border-color:var(--amber); background:rgba(247,185,89,0.10);}
+
+.gv-node.seen{fill:rgba(79,216,207,0.14); stroke:var(--cyan); stroke-dasharray:4 3;}
+.legend-row{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--text-faint); font-family:var(--mono); margin-top:2px;}
+.legend-row span{display:inline-flex; align-items:center; gap:6px;}
+.legend-row i{width:11px; height:11px; border-radius:50%; display:inline-block; border:2px solid;}
+.lg-cur{background:rgba(247,185,89,0.28); border-color:var(--amber);}
+.lg-done{background:rgba(165,150,255,0.22); border-color:var(--purple);}
+.lg-seen{background:rgba(79,216,207,0.14); border-color:var(--cyan);}
+.lg-def{background:var(--surface-3); border-color:var(--text-faint);}
+@media print{
+  .matrix-tbl th,.matrix-tbl td{border-color:#999; color:#111;}
+  .matrix-tbl th{background:#eee;}
+  .matrix-tbl td.one{background:#ddd; color:#111;}
+  .adj-list li,.adj-list .nb-chip,.dist-cell{color:#111; border-color:#999; background:#fff;}
+  .adj-list .owner,.dist-cell .d,.dist-cell .v{color:#111;}
+  .legend-row,.legend-row span{color:#333;}
+}
+
+</style>
+</head>
+<body>
+
+<nav class="rail" aria-label="목차">
+  <button data-target="s1"><span class="dot"></span><span class="lbl">01 그래프란</span></button>
+  <button data-target="s2"><span class="dot"></span><span class="lbl">02 표현 방법</span></button>
+  <button data-target="s3"><span class="dot"></span><span class="lbl">03 C++로 입력받기</span></button>
+  <button data-target="s4"><span class="dot"></span><span class="lbl">04 DFS 깊이 우선</span></button>
+  <button data-target="s5"><span class="dot"></span><span class="lbl">05 BFS 너비 우선</span></button>
+  <button data-target="s6"><span class="dot"></span><span class="lbl">06 정리 &amp; 퀴즈</span></button>
+</nav>
+
+<header class="hero">
+  <div class="hero-bg"><svg id="heroSvg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice"></svg></div>
+  <div class="hero-inner">
+    <div class="eyebrow">GRAPH · DATA STRUCTURE · C++17</div>
+    <h1>이어지고 돌아오는<br><span>그래프</span> 탐색하기</h1>
+    <p class="sub">정점과 간선, 차수와 사이클 같은 용어부터 인접 행렬·인접 리스트 표현, C++로 그래프를 입력받는 방법, 그리고 DFS와 BFS까지 — 방문 배열과 <code class="mono">std::queue</code>가 그래프 위에서 어떻게 움직이는지 눈으로 확인하며 배웁니다.</p>
+    <div class="hero-cta">
+      <a href="#s1" class="btn primary">시작하기 →</a>
+      <a href="#s4" class="btn">탐색 디버거로 바로가기</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= SECTION 1 ================= -->
+  <section id="s1" class="step">
+    <div class="step-head"><span class="step-num">01</span><h2>그래프란 무엇인가</h2></div>
+    <p class="lead">그래프(Graph)는 <b style="color:var(--text)">정점(Vertex)</b>들을 <b style="color:var(--text)">간선(Edge)</b>으로 이어 놓은 구조입니다. 트리도 그래프의 한 종류지만, 그래프에는 <b style="color:var(--text)">루트가 없고</b>, <b style="color:var(--text)">사이클이 있어도 되고</b>, 두 정점 사이에 <b style="color:var(--text)">길이 여러 개</b>일 수도 있습니다. 지하철 노선도, 친구 관계, 도로망이 모두 그래프입니다.</p>
+
+    <div class="toggle-row">
+      <button class="on" data-dir="undirected">무방향 그래프</button>
+      <button data-dir="directed">방향 그래프</button>
+    </div>
+
+    <div class="demo-panel">
+      <div class="svg-card"><svg id="s1svg" viewBox="0 0 320 260"></svg></div>
+      <div class="info-card" id="s1info">정점을 클릭하면 차수(degree)와 이웃 목록이 표시됩니다. 위 버튼으로 무방향·방향 그래프를 비교해보세요.</div>
+    </div>
+
+    <div class="term-grid">
+      <div class="term-card"><div class="t-name">정점 Vertex</div><div class="t-desc">그래프의 점 하나. 도시·사람·방처럼 대상 하나를 뜻합니다.</div></div>
+      <div class="term-card"><div class="t-name">간선 Edge</div><div class="t-desc">두 정점을 잇는 선. 관계가 있다는 뜻입니다.</div></div>
+      <div class="term-card"><div class="t-name">차수 Degree</div><div class="t-desc">한 정점에 붙은 간선의 개수. 방향 그래프에서는 진입·진출로 나뉩니다.</div></div>
+      <div class="term-card"><div class="t-name">경로 Path</div><div class="t-desc">간선을 따라 정점을 이어 간 순서. 같은 정점을 다시 밟지 않으면 단순 경로.</div></div>
+      <div class="term-card"><div class="t-name">사이클 Cycle</div><div class="t-desc">출발한 정점으로 다시 돌아오는 길. 트리에는 없고 그래프에는 있을 수 있습니다.</div></div>
+      <div class="term-card"><div class="t-name">연결 그래프</div><div class="t-desc">어느 두 정점 사이에도 길이 있는 그래프.</div></div>
+      <div class="term-card"><div class="t-name">연결 요소 Component</div><div class="t-desc">끊어진 덩어리 하나하나. 섬이 3개면 연결 요소가 3개입니다.</div></div>
+      <div class="term-card"><div class="t-name">가중치 Weight</div><div class="t-desc">간선에 붙은 값(거리·비용). 이 자료는 가중치가 없는 그래프를 다룹니다.</div></div>
+    </div>
+
+    <div class="table-scroll">
+    <table class="compare-table">
+      <tr><th></th><th>트리</th><th>그래프</th></tr>
+      <tr><td><b>루트</b></td><td>있음 (시작점이 정해짐)</td><td>없음 (어디서든 출발 가능)</td></tr>
+      <tr><td><b>사이클</b></td><td>없음</td><td>있어도 됨</td></tr>
+      <tr><td><b>두 점 사이의 길</b></td><td>정확히 하나</td><td>없을 수도, 여러 개일 수도</td></tr>
+      <tr><td><b>간선 수</b></td><td>정점 N개면 정확히 N−1개</td><td>0개부터 N(N−1)/2개까지</td></tr>
+      <tr><td><b>방문 배열</b></td><td>없어도 동작함</td><td><b>없으면 무한 루프</b>에 빠짐</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 2 ================= -->
+  <section id="s2" class="step">
+    <div class="step-head"><span class="step-num">02</span><h2>그래프를 어떻게 저장할까</h2></div>
+    <p class="lead">그래프를 메모리에 담는 두 가지 방법을 같은 그래프로 비교해봅니다: <b style="color:var(--text)">인접 행렬</b>은 "모든 쌍"을 표로 적어 두고, <b style="color:var(--text)">인접 리스트</b>는 "실제로 이어진 것만" 적어 둡니다. 정점을 클릭해 두 표현이 같은 정보를 어떻게 다르게 담는지 확인하세요.</p>
+
+    <div class="toggle-row">
+      <button class="on" data-view="matrix">인접 행렬로 보기</button>
+      <button data-view="list">인접 리스트로 보기</button>
+    </div>
+
+    <div class="builder-grid">
+      <div class="svg-card">
+        <svg id="s2svg" viewBox="0 0 320 260"></svg>
+        <div class="hint">정점을 클릭하면 오른쪽에서 해당 줄이 강조됩니다</div>
+      </div>
+      <div id="s2right" class="matrix-wrap"></div>
+    </div>
+
+    <div class="cpp-note"><b>무방향 그래프는 대칭입니다</b> — 1과 2가 이어져 있으면 <code class="mono">adj[1][2]</code>와 <code class="mono">adj[2][1]</code>이 <u>둘 다</u> 1이어야 합니다. 인접 리스트도 마찬가지로 <code class="mono">adj[1]</code>에 2를, <code class="mono">adj[2]</code>에 1을 <u>양쪽 모두</u> 넣어야 합니다. 한쪽만 넣는 실수가 가장 흔합니다.</div>
+
+    <div class="table-scroll">
+    <table class="compare-table">
+      <tr><th></th><th>인접 행렬 (vector&lt;vector&lt;int&gt;&gt;)</th><th>인접 리스트 (vector&lt;vector&lt;int&gt;&gt;)</th></tr>
+      <tr><td><b>저장 공간</b></td><td>O(V²) — 정점 1000개면 100만 칸</td><td>O(V + E) — 간선 수만큼만</td></tr>
+      <tr><td><b>u, v가 이어졌나?</b></td><td>O(1) — <code>adj[u][v]</code> 한 번 확인</td><td>O(deg(u)) — 목록을 훑어야 함</td></tr>
+      <tr><td><b>u의 이웃 모두 보기</b></td><td>O(V) — 안 이어진 칸까지 전부 확인</td><td>O(deg(u)) — 이어진 것만</td></tr>
+      <tr><td><b>DFS·BFS 전체 비용</b></td><td>O(V²)</td><td>O(V + E)</td></tr>
+      <tr><td><b>적합한 경우</b></td><td>정점이 적고 간선이 빽빽할 때</td><td><b>대부분의 문제</b> — 정점이 많고 간선이 성길 때</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 3 ================= -->
+  <section id="s3" class="step">
+    <div class="step-head"><span class="step-num">03</span><h2>C++로 그래프 입력받기</h2></div>
+    <p class="lead">입력은 보통 <b style="color:var(--text)">"정점 수 V, 간선 수 E"</b>가 먼저 오고, 그다음 간선이 <b style="color:var(--text)">"u v"</b> 형태로 E줄 주어집니다. 두 가지 표현의 입력 코드를 비교해보세요.</p>
+
+    <div class="tabs">
+      <button class="on" data-tab="list">인접 리스트로 입력받기</button>
+      <button data-tab="mat">인접 행렬로 입력받기</button>
+    </div>
+
+    <div id="tab-list" class="tab-pane">
+      <div class="step-reveal" id="reveal-list"></div>
+      <button class="btn next-btn" id="nextList">다음 단계 보기 →</button>
+      <button class="full-toggle" data-full="full-list">전체 코드 한 번에 보기</button>
+      <div class="code-block full-code" id="full-list"></div>
+    </div>
+
+    <div id="tab-mat" class="tab-pane" style="display:none;">
+      <div class="step-reveal" id="reveal-mat"></div>
+      <button class="btn next-btn" id="nextMat">다음 단계 보기 →</button>
+      <button class="full-toggle" data-full="full-mat">전체 코드 한 번에 보기</button>
+      <div class="code-block full-code" id="full-mat"></div>
+    </div>
+
+    <div class="cpp-note"><b>왜 크기를 V+1로 잡을까</b> — 문제에서 정점 번호가 보통 <code class="mono">1</code>부터 시작하기 때문입니다. <code class="mono">vector&lt;vector&lt;int&gt;&gt; adj(V + 1)</code>로 만들면 0번 칸은 버리고 <code class="mono">adj[1]</code>부터 <code class="mono">adj[V]</code>까지 번호 그대로 쓸 수 있어 실수가 줄어듭니다.</div>
+  </section>
+
+  <!-- ================= SECTION 4 ================= -->
+  <section id="s4" class="step">
+    <div class="step-head"><span class="step-num">04</span><h2>DFS — 깊이 우선 탐색</h2></div>
+    <p class="lead">DFS(Depth-First Search)는 <b style="color:var(--text)">갈 수 있는 데까지 깊이 들어갔다가, 막히면 되돌아옵니다.</b> 트리 순회와 코드가 거의 같지만 결정적 차이가 하나 있습니다 — 그래프에는 사이클이 있으므로 <b style="color:var(--text)">방문 배열(visited)</b>이 없으면 같은 정점을 영원히 맴돕니다.</p>
+
+    <div class="dbg">
+      <div class="dbg-left">
+        <div class="graph-svg-card"><svg id="dfsGraph" viewBox="0 0 620 400"></svg></div>
+        <div class="legend-row">
+          <span><i class="lg-cur"></i>지금 보는 정점</span>
+          <span><i class="lg-done"></i>방문 완료</span>
+          <span><i class="lg-def"></i>아직 미방문</span>
+        </div>
+        <div class="controls">
+          <button id="dfsReset" title="처음으로">⟲ 리셋</button>
+          <button id="dfsStep">▸ 한 단계</button>
+          <button id="dfsPlay">▶ 재생</button>
+          <span class="spacer"></span>
+          <label class="mono" style="font-size:12px; color:var(--text-faint);">속도</label>
+          <select id="dfsSpeed" aria-label="재생 속도"><option value="900">느리게</option><option value="500" selected>보통</option><option value="220">빠르게</option></select>
+        </div>
+        <div class="status-line" id="dfsStatus">▶ 재생을 눌러 1번 정점부터 탐색을 시작하세요.</div>
+      </div>
+      <div class="dbg-right">
+        <div class="code-block">
+          <div class="cb-head"><span>dfs.cpp</span><span>재귀 함수</span></div>
+          <div class="code-lines" id="dfsCode"></div>
+        </div>
+        <div class="panel">
+          <h4>호출 스택 (Call Stack)</h4>
+          <div class="stack-list" id="dfsStack"><span class="empty-hint">비어 있음</span></div>
+        </div>
+        <div class="panel">
+          <h4>출력 순서</h4>
+          <div class="order-track" id="dfsOrder"><span class="empty-hint">아직 없음</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cpp-note"><b>방문 배열이 없으면?</b> — 이 그래프에는 1→2→5→3→1 이라는 사이클이 있습니다. <code class="mono">visited</code> 검사를 지우면 1에서 출발해 이 고리를 끝없이 돌다가 <b>스택 오버플로로 프로그램이 죽습니다</b>. 트리에는 사이클이 없어서 필요 없던 장치가, 그래프에서는 필수입니다.</div>
+
+    <div class="cpp-note"><b>끊어진 그래프라면</b> — <code class="mono">dfs(1)</code> 한 번으로는 1에서 갈 수 있는 곳만 봅니다. 모든 정점을 빠짐없이 보려면 전체를 훑으며 아직 방문하지 않은 정점에서 다시 시작해야 하고, 이때 시작한 횟수가 곧 <b>연결 요소의 개수</b>입니다.</div>
+    <div class="code-block">
+      <div class="cb-head"><span>components.cpp</span><span>DFS 응용</span></div>
+      <div class="code-lines" id="compCode"></div>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 5 ================= -->
+  <section id="s5" class="step">
+    <div class="step-head"><span class="step-num">05</span><h2>BFS — 너비 우선 탐색</h2></div>
+    <p class="lead">BFS(Breadth-First Search)는 <b style="color:var(--text)">가까운 곳부터 한 겹씩</b> 넓혀 갑니다. <code class="mono">std::queue</code>에 이웃을 넣고 먼저 들어온 것부터 꺼내 처리합니다. 가중치가 없는 그래프에서 BFS가 처음 도달한 거리는 <b style="color:var(--text)">항상 최단 거리</b>입니다 — DFS는 이것을 보장하지 못합니다.</p>
+
+    <div class="dbg">
+      <div class="dbg-left">
+        <div class="graph-svg-card"><svg id="bfsGraph" viewBox="0 0 620 400"></svg></div>
+        <div class="legend-row">
+          <span><i class="lg-cur"></i>지금 꺼낸 정점</span>
+          <span><i class="lg-done"></i>출력 완료</span>
+          <span><i class="lg-seen"></i>발견되어 큐에서 대기</span>
+          <span><i class="lg-def"></i>아직 미발견</span>
+        </div>
+        <div class="controls">
+          <button id="bfsReset" title="처음으로">⟲ 리셋</button>
+          <button id="bfsStep">▸ 한 단계</button>
+          <button id="bfsPlay">▶ 재생</button>
+          <span class="spacer"></span>
+          <label class="mono" style="font-size:12px; color:var(--text-faint);">속도</label>
+          <select id="bfsSpeed" aria-label="재생 속도"><option value="900">느리게</option><option value="500" selected>보통</option><option value="220">빠르게</option></select>
+        </div>
+        <div class="status-line" id="bfsStatus">▶ 재생을 눌러 1번 정점부터 탐색을 시작하세요.</div>
+      </div>
+      <div class="dbg-right">
+        <div class="code-block">
+          <div class="cb-head"><span>bfs.cpp</span><span>std::queue 기반</span></div>
+          <div class="code-lines" id="bfsCode"></div>
+        </div>
+        <div class="panel">
+          <h4>큐 (Queue) — 왼쪽이 먼저 나감</h4>
+          <div class="queue-list" id="bfsQueue"><span class="empty-hint">비어 있음</span></div>
+        </div>
+        <div class="panel">
+          <h4>dist — 1번에서의 최단 거리</h4>
+          <div class="dist-grid" id="bfsDist"></div>
+        </div>
+        <div class="panel">
+          <h4>출력 순서</h4>
+          <div class="order-track" id="bfsOrder"><span class="empty-hint">아직 없음</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cpp-note"><b>방문 표시를 큐에 넣는 순간에 하세요</b> — 꺼낼 때 표시하면, 같은 정점이 큐에 여러 번 들어가 중복 처리됩니다. 위 코드에서 <code class="mono">dist[next] = dist[cur] + 1</code>이 방문 표시 역할을 겸합니다. <code class="mono">dist</code>가 <code class="mono">-1</code>이면 아직 발견 전이라는 뜻입니다.</div>
+
+    <div class="cpp-note"><b>C++ 초보자가 가장 많이 틀리는 곳</b> — <code class="mono">q.pop()</code>은 값을 돌려주지 않습니다. <code class="mono">q.front()</code>로 먼저 읽어 변수에 담고, 그다음 <code class="mono">q.pop()</code>으로 제거해야 합니다. 위 디버거에서 7번·8번 줄이 따로 실행되는 것을 확인해보세요.</div>
+  </section>
+
+  <!-- ================= SECTION 6 ================= -->
+  <section id="s6" class="step">
+    <div class="step-head"><span class="step-num">06</span><h2>정리 &amp; 퀴즈</h2></div>
+    <p class="lead">같은 그래프라도 무엇을 알고 싶은지에 따라 DFS와 BFS를 골라 씁니다. 아래 표로 정리하고, 짧은 퀴즈로 개념을 점검해보세요.</p>
+
+    <div class="table-scroll">
+    <table class="compare-table">
+      <tr><th></th><th>DFS — 깊이 우선</th><th>BFS — 너비 우선</th></tr>
+      <tr><td><b>자료구조</b></td><td>재귀(호출 스택) 또는 스택</td><td>std::queue</td></tr>
+      <tr><td><b>진행 방식</b></td><td>한 길로 끝까지 → 막히면 되돌아옴</td><td>가까운 곳부터 한 겹씩</td></tr>
+      <tr><td><b>이 그래프의 결과</b></td><td class="mono">1 2 4 7 5 3 6</td><td class="mono">1 2 3 4 5 6 7</td></tr>
+      <tr><td><b>최단 거리</b></td><td>보장하지 않음</td><td><b>보장함</b> (가중치 없을 때)</td></tr>
+      <tr><td><b>방문 표시 시점</b></td><td>함수에 들어가는 순간</td><td>큐에 넣는 순간</td></tr>
+      <tr><td><b>주의할 점</b></td><td>깊이가 깊으면 스택 오버플로</td><td>큐에 중복으로 넣지 않도록</td></tr>
+      <tr><td><b>대표 활용</b></td><td>연결 요소, 사이클 찾기, 백트래킹</td><td>최단 경로(무가중치), 층별 처리</td></tr>
+    </table>
+    </div>
+
+    <div id="quizArea" style="margin-top:32px;"></div>
+
+    <p style="text-align:center; margin-top:34px;"><a href="#" class="back-top" id="backTop">↑ 맨 위로</a></p>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="brand">SCM <span>-</span> Ph.D KIM</div>
+  <div class="sub-line">그래프 완전정복 — C++로 배우는 표현과 탐색</div>
+  <div class="copyright">
+    <b>[저작권 안내]</b><br>
+    본 자료는 <b>개인 학습 용도</b>로는 자유롭게 사용하실 수 있습니다.
+    다만 학원·교습소·온라인 강의 등 <b>상업적(수업) 용도로 무단 사용할 경우 저작권 침해에 해당</b>할 수 있습니다.
+    수업 활용을 원하시는 경우 사전에 <a class="mailto" href="mailto:ilovecastcom@naver.com?subject=%5B%EC%9E%90%EB%A3%8C%20%EC%82%AC%EC%9A%A9%20%EB%AC%B8%EC%9D%98%5D%20%EA%B7%B8%EB%9E%98%ED%94%84%20%EC%99%84%EC%A0%84%EC%A0%95%EB%B3%B5%20-%20C%2B%2B" data-mail="ilovecastcom@naver.com">문의</a>해 주시기 바랍니다.
+  </div>
+</footer>
+
+
+<script>
+(function(){
+
+/* ============================================================
+   C++ 구문 강조
+============================================================ */
+const KEYWORDS = new Set(['int','void','if','else','for','while','return','struct','class','char','float','double','bool',
+  'const','static','break','continue','sizeof','new','delete','nullptr','true','false','public','private','protected',
+  'using','namespace','template','typename','auto','this','unsigned','long','short']);
+const STDNAMES = new Set(['std','cout','cin','endl','queue','vector','stack','string','push','pop','front','back','empty',
+  'size','push_back','sort','begin','end','assign','resize']);
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function hlLine(line){
+  const re = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)*')|(#\w+)|(\b\d+\b)|(\s+)|(\b[A-Za-z_]\w*\b)|([{}()\[\];,.:])|(\S)/g;
+  let out=''; let m;
+  while((m = re.exec(line))){
+    const [,cmt,str,chr,pre,num,ws,ident,punct,other] = m;
+    if(cmt) out += `<span class="tk-cmt">${esc(cmt)}</span>`;
+    else if(str) out += `<span class="tk-str">${esc(str)}</span>`;
+    else if(chr) out += `<span class="tk-str">${esc(chr)}</span>`;
+    else if(pre) out += `<span class="tk-pre">${esc(pre)}</span>`;
+    else if(num) out += `<span class="tk-num">${esc(num)}</span>`;
+    else if(ws) out += ws;
+    else if(ident){
+      const cls = KEYWORDS.has(ident) ? 'tk-kw' : (STDNAMES.has(ident) ? 'tk-std' : 'tk-id');
+      out += `<span class="${cls}">${esc(ident)}</span>`;
+    }
+    else if(punct) out += `<span class="tk-punct">${esc(punct)}</span>`;
+    else out += `<span class="tk-op">${esc(other)}</span>`;
+  }
+  return out;
+}
+function renderCode(container, lines, idPrefix){
+  container.innerHTML = lines.map((l,i)=>
+    `<div class="code-line" id="${idPrefix}-l${i+1}" data-line="${i+1}"><span class="ln">${i+1}</span><code>${hlLine(l)}</code></div>`
+  ).join('');
+}
+function highlightLine(idPrefix, n, root){
+  root.querySelectorAll('.code-line').forEach(el=>el.classList.remove('hl'));
+  if(n){
+    const el = root.querySelector(`#${idPrefix}-l${n}`);
+    if(el){ el.classList.add('hl'); el.scrollIntoView({block:'nearest'}); }
+  }
+}
+
+/* ============================================================
+   간선을 정점 둘레에서 끊어 주는 헬퍼
+============================================================ */
+function trimEdge(x1,y1,x2,y2,r1,r2,gap){
+  gap = gap||0;
+  const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy);
+  if(!len) return [x1,y1,x2,y2];
+  const a=r1+gap, b=r2+gap;
+  if(len <= a+b) return [x1,y1,x2,y2];
+  const ux=dx/len, uy=dy/len;
+  return [x1+ux*a, y1+uy*a, x2-ux*b, y2-uy*b];
+}
+function edgeLine(cls, id, p1, p2, r, gap, extra){
+  const [x1,y1,x2,y2] = trimEdge(p1[0],p1[1],p2[0],p2[1],r,r,gap);
+  return `<line class="${cls}"${id?` id="${id}"`:''} x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}"${extra||''}/>`;
+}
+const ARROW_DEFS = `<defs>
+  <marker id="arw" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#5c6d92"/></marker>
+  <marker id="arwHi" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#f7b955"/></marker>
+</defs>`;
+
+/* ============================================================
+   RAIL NAV
+============================================================ */
+const railBtns = document.querySelectorAll('.rail button');
+railBtns.forEach(b=>b.addEventListener('click',()=>{
+  document.getElementById(b.dataset.target).scrollIntoView({behavior:'smooth'});
+}));
+const sectionEls = ['s1','s2','s3','s4','s5','s6'].map(id=>document.getElementById(id));
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      const id = en.target.id;
+      railBtns.forEach(b=>b.classList.toggle('active', b.dataset.target===id));
+    }
+  });
+},{rootMargin:'-40% 0px -50% 0px'});
+sectionEls.forEach(s=>io.observe(s));
+document.getElementById('backTop').addEventListener('click',(e)=>{ e.preventDefault(); window.scrollTo({top:0,behavior:'smooth'}); });
+
+/* ============================================================
+   HERO background — 사이클이 있는 망 모양
+============================================================ */
+(function(){
+  const svg = document.getElementById('heroSvg');
+  const pts = [[500,100],[300,210],[700,210],[200,360],[440,330],[620,360],[810,330],[330,500],[660,500]];
+  const edges = [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[3,7],[4,5],[5,8],[7,8],[4,7],[6,8]];
+  let eg='', ng='';
+  edges.forEach(([a,b],i)=>{ eg += edgeLine('e draw', null, pts[a], pts[b], 7, 1.5, ` style="animation-delay:${i*0.08}s"`); });
+  pts.forEach((p,i)=>{ ng += `<circle class="n pulse" cx="${p[0]}" cy="${p[1]}" r="7" style="animation-delay:${i*0.22}s"/>`; });
+  svg.innerHTML = `<g class="edges">${eg}</g><g class="nodes">${ng}</g>`;
+})();
+
+/* ============================================================
+   공용 예제 그래프 (정점 1~7, 간선 9개, 무방향)
+============================================================ */
+const V = 7;
+const UNDIRECTED = [[1,2],[1,3],[2,4],[2,5],[3,5],[3,6],[4,7],[5,7],[6,7]];
+const DIRECTED   = [[1,2],[1,3],[2,4],[2,5],[5,3],[3,6],[4,7],[7,5],[6,7]];
+const GPOS_SMALL = {1:[160,28],2:[78,96],3:[242,96],4:[32,170],5:[130,170],6:[252,170],7:[150,234]};
+const GPOS_BIG   = {1:[310,45],2:[160,148],3:[462,148],4:[70,262],5:[250,262],6:[480,262],7:[292,365]};
+
+/* 인접 리스트: 항상 번호가 작은 이웃부터 (탐색 순서를 예측 가능하게) */
+function buildAdj(edges, directed){
+  const adj = {};
+  for(let v=1; v<=V; v++) adj[v]=[];
+  edges.forEach(([u,w])=>{ adj[u].push(w); if(!directed) adj[w].push(u); });
+  for(let v=1; v<=V; v++) adj[v].sort((a,b)=>a-b);
+  return adj;
+}
+const ADJ = buildAdj(UNDIRECTED, false);
+const ADJ_DIR = buildAdj(DIRECTED, true);
+
+/* ============================================================
+   SECTION 1 — 무방향 / 방향 토글
+============================================================ */
+(function(){
+  const svgEl = document.getElementById('s1svg');
+  const info  = document.getElementById('s1info');
+  const DEFAULT_INFO = '정점을 클릭하면 차수(degree)와 이웃 목록이 표시됩니다. 위 버튼으로 무방향·방향 그래프를 비교해보세요.';
+  let dir = 'undirected';
+  function edges(){ return dir==='undirected' ? UNDIRECTED : DIRECTED; }
+  function draw(){
+    const es = edges(), directed = dir==='directed';
+    let eg='', ng='';
+    es.forEach(([a,b],i)=>{
+      eg += edgeLine('gedge', `s1e${i}`, GPOS_SMALL[a], GPOS_SMALL[b], 16, directed?4:0,
+                     directed?' marker-end="url(#arw)"':'');
+    });
+    for(let v=1; v<=V; v++){
+      const p = GPOS_SMALL[v];
+      ng += `<circle class="gnode" id="s1n${v}" cx="${p[0]}" cy="${p[1]}" r="16" data-id="${v}" tabindex="0" role="button" aria-label="${v}번 정점"/>`;
+      ng += `<text class="glabel" x="${p[0]}" y="${p[1]+5}">${v}</text>`;
+    }
+    svgEl.innerHTML = ARROW_DEFS + `<g class="edges">${eg}</g><g class="nodes">${ng}</g>`;
+    svgEl.querySelectorAll('.gnode').forEach(el=>{
+      el.addEventListener('click', ()=>select(+el.dataset.id));
+      el.addEventListener('keydown', ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); select(+el.dataset.id); } });
+    });
+  }
+  function select(v){
+    const es = edges(), directed = dir==='directed';
+    svgEl.querySelectorAll('.gnode').forEach(el=>el.classList.remove('sel','nb'));
+    document.getElementById('s1n'+v).classList.add('sel');
+    const touching = [];
+    es.forEach(([a,b],i)=>{
+      const on = (a===v||b===v);
+      const ln = document.getElementById('s1e'+i);
+      ln.classList.toggle('hi', on);
+      if(directed) ln.setAttribute('marker-end', on ? 'url(#arwHi)' : 'url(#arw)');
+      if(on) touching.push(a===v?b:a);
+    });
+    [...new Set(touching)].forEach(u=>{ if(u!==v) document.getElementById('s1n'+u).classList.add('nb'); });
+
+    if(!directed){
+      const nb = ADJ[v];
+      info.innerHTML = `정점 <b>${v}</b>의 차수(degree)는 <b>${nb.length}</b>입니다.<br>이웃: <b>${nb.join(', ')}</b>`
+        + `<br><span style="font-size:12.5px;color:var(--text-faint)">무방향이므로 이웃 쪽에서도 ${v}번이 이웃으로 보입니다.</span>`;
+    } else {
+      const out = DIRECTED.filter(e=>e[0]===v).map(e=>e[1]).sort((a,b)=>a-b);
+      const inn = DIRECTED.filter(e=>e[1]===v).map(e=>e[0]).sort((a,b)=>a-b);
+      info.innerHTML = `정점 <b>${v}</b> — 진출 차수(out) <b>${out.length}</b> · 진입 차수(in) <b>${inn.length}</b>`
+        + `<br>나가는 곳: <b>${out.length?out.join(', '):'없음'}</b><br>들어오는 곳: <b>${inn.length?inn.join(', '):'없음'}</b>`
+        + `<br><span style="font-size:12.5px;color:var(--text-faint)">방향 그래프에서는 한쪽으로만 갈 수 있습니다.</span>`;
+    }
+  }
+  document.querySelectorAll('.toggle-row button[data-dir]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.toggle-row button[data-dir]').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on'); dir = btn.dataset.dir;
+      draw(); info.textContent = DEFAULT_INFO;
+    });
+  });
+  draw();
+})();
+
+/* ============================================================
+   SECTION 2 — 인접 행렬 / 인접 리스트
+============================================================ */
+(function(){
+  const svgEl = document.getElementById('s2svg');
+  const right = document.getElementById('s2right');
+  let view = 'matrix';
+  let selected = null;
+
+  function draw(){
+    let eg='', ng='';
+    UNDIRECTED.forEach(([a,b],i)=>{
+      eg += edgeLine('gedge', `s2e${i}`, GPOS_SMALL[a], GPOS_SMALL[b], 16, 0);
+    });
+    for(let v=1; v<=V; v++){
+      const p = GPOS_SMALL[v];
+      ng += `<circle class="gnode" id="s2n${v}" cx="${p[0]}" cy="${p[1]}" r="16" data-id="${v}" tabindex="0" role="button" aria-label="${v}번 정점"/>`;
+      ng += `<text class="glabel" x="${p[0]}" y="${p[1]+5}">${v}</text>`;
+    }
+    svgEl.innerHTML = `<g class="edges">${eg}</g><g class="nodes">${ng}</g>`;
+    svgEl.querySelectorAll('.gnode').forEach(el=>{
+      el.addEventListener('click', ()=>select(+el.dataset.id));
+      el.addEventListener('keydown', ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); select(+el.dataset.id); } });
+    });
+    drawRight();
+  }
+  function drawRight(){
+    if(view==='matrix'){
+      let head = '<tr><th>adj</th>';
+      for(let j=1;j<=V;j++) head += `<th id="s2col${j}">${j}</th>`;
+      head += '</tr>';
+      let rows='';
+      for(let i=1;i<=V;i++){
+        rows += `<tr id="s2row${i}"><th>${i}</th>`;
+        for(let j=1;j<=V;j++){
+          const one = ADJ[i].includes(j);
+          rows += `<td class="${one?'one':''}">${one?1:0}</td>`;
+        }
+        rows += '</tr>';
+      }
+      const used = V*V, real = UNDIRECTED.length*2;
+      right.innerHTML = `<h4 style="font-family:var(--mono); font-size:11.5px; color:var(--text-faint); letter-spacing:.08em; margin:0 0 12px;">adj[V+1][V+1] — 이어져 있으면 1</h4>`
+        + `<div style="overflow-x:auto"><table class="matrix-tbl">${head}${rows}</table></div>`
+        + `<p class="hint" style="margin-top:12px;">칸 ${used}개 중 1은 <b style="color:var(--text-dim)">${real}개</b>뿐입니다. 간선 하나가 양쪽에 1을 남기므로 행렬은 대각선 기준으로 <b style="color:var(--text-dim)">대칭</b>입니다.</p>`;
+    } else {
+      let items='';
+      for(let v=1; v<=V; v++){
+        items += `<li id="s2li${v}"><span class="owner">adj[${v}]</span>`
+          + ADJ[v].map(u=>`<span class="nb-chip">${u}</span>`).join('')
+          + `<span class="deg">차수 ${ADJ[v].length}</span></li>`;
+      }
+      const total = UNDIRECTED.length*2;
+      right.innerHTML = `<h4 style="font-family:var(--mono); font-size:11.5px; color:var(--text-faint); letter-spacing:.08em; margin:0 0 12px;">vector&lt;vector&lt;int&gt;&gt; adj — 이어진 것만</h4>`
+        + `<ul class="adj-list">${items}</ul>`
+        + `<p class="hint" style="margin-top:12px;">칸을 모두 세면 <b style="color:var(--text-dim)">${total}개</b>입니다. 간선 ${UNDIRECTED.length}개를 양쪽에 한 번씩 넣었기 때문입니다.</p>`;
+    }
+    applyHighlight();
+  }
+  function applyHighlight(){
+    if(selected===null) return;
+    if(view==='matrix'){
+      for(let i=1;i<=V;i++){
+        const r=document.getElementById('s2row'+i); if(r) r.classList.toggle('rowhi', i===selected);
+        const c=document.getElementById('s2col'+i); if(c) c.classList.toggle('colhi', i===selected);
+      }
+    } else {
+      for(let i=1;i<=V;i++){
+        const li=document.getElementById('s2li'+i); if(li) li.classList.toggle('hi', i===selected);
+      }
+    }
+  }
+  function select(v){
+    selected = v;
+    svgEl.querySelectorAll('.gnode').forEach(el=>el.classList.remove('sel','nb'));
+    document.getElementById('s2n'+v).classList.add('sel');
+    ADJ[v].forEach(u=>document.getElementById('s2n'+u).classList.add('nb'));
+    UNDIRECTED.forEach(([a,b],i)=>{
+      document.getElementById('s2e'+i).classList.toggle('hi', a===v||b===v);
+    });
+    applyHighlight();
+  }
+  document.querySelectorAll('.toggle-row button[data-view]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.toggle-row button[data-view]').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on'); view = btn.dataset.view; drawRight();
+    });
+  });
+  draw();
+})();
+
+/* ============================================================
+   SECTION 3 — 입력 코드 (단계 공개 + 탭)
+============================================================ */
+const LIST_STEPS = [
+  {title:'정점 수와 간선 수 읽기', code:[
+    '#include <iostream>',
+    '#include <vector>',
+    '#include <algorithm>',
+    'using namespace std;',
+    '',
+    'int main() {',
+    '    int V, E;',
+    '    cin >> V >> E;          // 정점 7, 간선 9'
+  ], note:'대부분의 문제는 첫 줄에 정점 수 V와 간선 수 E를 줍니다. 이 자료의 예제 그래프는 V = 7, E = 9 입니다.'},
+  {title:'이웃 목록을 담을 그릇 만들기', code:[
+    '    vector<vector<int>> adj(V + 1);',
+    '    // adj[1] ~ adj[V] 를 번호 그대로 쓰기 위해 V+1 칸'
+  ], note:'adj[u]에는 u와 이어진 정점들이 들어갑니다. 정점 번호가 1부터 시작하므로 크기를 V+1로 잡고 0번 칸은 비워 둡니다.'},
+  {title:'간선을 양쪽에 넣기 — 무방향의 핵심', code:[
+    '    for (int i = 0; i < E; i++) {',
+    '        int u, v;',
+    '        cin >> u >> v;',
+    '        adj[u].push_back(v);   // u 에서 v 로',
+    '        adj[v].push_back(u);   // v 에서 u 로 (무방향이므로 양쪽!)',
+    '    }'
+  ], note:'무방향 그래프에서는 한 줄의 간선이 양쪽 목록에 모두 들어가야 합니다. 한쪽만 넣으면 사실상 방향 그래프가 되어 탐색 결과가 달라집니다. 방향 그래프라면 adj[u].push_back(v) 한 줄만 씁니다.'},
+  {title:'이웃을 정렬해 탐색 순서를 고정하기', code:[
+    '    for (int v = 1; v <= V; v++) {',
+    '        sort(adj[v].begin(), adj[v].end());',
+    '    }',
+    '    return 0;',
+    '}'
+  ], note:'입력 순서에 따라 이웃이 뒤죽박죽 들어갈 수 있습니다. "번호가 작은 정점부터 방문"이라는 조건이 붙은 문제라면 이렇게 정렬해 두어야 정답 순서가 나옵니다. 이 자료의 디버거도 작은 번호부터 방문합니다.'}
+];
+const MAT_STEPS = [
+  {title:'V+1 × V+1 크기의 표 만들기', code:[
+    '#include <iostream>',
+    '#include <vector>',
+    'using namespace std;',
+    '',
+    'int main() {',
+    '    int V, E;',
+    '    cin >> V >> E;',
+    '    vector<vector<int>> adj(V + 1, vector<int>(V + 1, 0));'
+  ], note:'모든 칸을 0으로 채운 2차원 표를 만듭니다. 안쪽 vector<int>(V+1, 0)이 한 행이고, 그것을 V+1개 쌓은 모양입니다.'},
+  {title:'이어진 칸에 1 표시하기', code:[
+    '    for (int i = 0; i < E; i++) {',
+    '        int u, v;',
+    '        cin >> u >> v;',
+    '        adj[u][v] = 1;',
+    '        adj[v][u] = 1;   // 무방향이므로 대칭으로 둘 다',
+    '    }'
+  ], note:'인접 리스트와 마찬가지로 무방향이면 양쪽 칸에 모두 1을 적습니다. 그래서 완성된 행렬은 대각선을 기준으로 대칭이 됩니다.'},
+  {title:'이웃 찾기 — 한 줄을 끝까지 훑는다', code:[
+    '    int cur = 1;',
+    '    for (int next = 1; next <= V; next++) {',
+    '        if (adj[cur][next] == 1) {',
+    '            cout << next << \' \';   // cur 의 이웃',
+    '        }',
+    '    }',
+    '    return 0;',
+    '}'
+  ], note:'행렬에서는 이웃을 찾을 때마다 그 행 전체(V칸)를 확인해야 합니다. 이어지지 않은 칸까지 전부 보게 되므로, 정점이 많아지면 인접 리스트보다 훨씬 느려집니다.'}
+];
+
+function buildRevealSection(steps, containerId, nextBtnId, fullId){
+  const container = document.getElementById(containerId);
+  container.innerHTML = steps.map((st,i)=>`
+    <div class="reveal-item ${i===0?'shown':''}" data-i="${i}">
+      <div class="step-badge"><span class="num">${i+1}</span>${st.title}</div>
+      <div class="code-block"><div class="code-lines" id="${containerId}-c${i}"></div></div>
+      <p style="margin-top:-4px;">${st.note}</p>
+    </div>`).join('');
+  steps.forEach((st,i)=> renderCode(document.getElementById(`${containerId}-c${i}`), st.code, `${containerId}-c${i}`));
+  let shownCount = 1;
+  const nextBtn = document.getElementById(nextBtnId);
+  function refreshBtn(){ if(shownCount>=steps.length){ nextBtn.style.display='none'; } }
+  refreshBtn();
+  nextBtn.addEventListener('click', ()=>{
+    if(shownCount<steps.length){
+      container.querySelector(`.reveal-item[data-i="${shownCount}"]`).classList.add('shown');
+      shownCount++; refreshBtn();
+    }
+  });
+  const fullEl = document.getElementById(fullId);
+  const allLines = steps.flatMap(st=>st.code);
+  fullEl.innerHTML = `<div class="cb-head"><span>전체 코드</span><span>full listing</span></div><div class="code-lines" id="${fullId}-lines"></div>`;
+  renderCode(document.getElementById(`${fullId}-lines`), allLines, fullId);
+}
+buildRevealSection(LIST_STEPS,'reveal-list','nextList','full-list');
+buildRevealSection(MAT_STEPS,'reveal-mat','nextMat','full-mat');
+
+document.querySelectorAll('.full-toggle').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const el = document.getElementById(btn.dataset.full);
+    el.classList.toggle('shown');
+    btn.textContent = el.classList.contains('shown') ? '전체 코드 접기' : '전체 코드 한 번에 보기';
+  });
+});
+document.querySelectorAll('#s3 .tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    const p1=document.getElementById('tab-list'), p2=document.getElementById('tab-mat');
+    if(btn.dataset.tab==='list'){ p1.style.display='block'; p2.style.display='none'; }
+    else{ p1.style.display='none'; p2.style.display='block'; }
+  });
+});
+
+/* ============================================================
+   큰 그래프 그리기 (s4 / s5 공용)
+============================================================ */
+function drawGraphBase(svgId){
+  const svg = document.getElementById(svgId);
+  let eg='', ng='';
+  UNDIRECTED.forEach(([a,b])=>{
+    eg += edgeLine('gv-edge', `${svgId}-e${a}-${b}`, GPOS_BIG[a], GPOS_BIG[b], 22, 1);
+  });
+  for(let v=1; v<=V; v++){
+    const p = GPOS_BIG[v];
+    ng += `<circle class="gv-node default" id="${svgId}-n${v}" cx="${p[0]}" cy="${p[1]}" r="22"/>`;
+    ng += `<text class="gv-label" x="${p[0]}" y="${p[1]+5}">${v}</text>`;
+  }
+  svg.innerHTML = `<g class="edges">${eg}</g><g class="nodes">${ng}</g>`;
+}
+function setNodeState(svgId,id,state){ const el=document.getElementById(`${svgId}-n${id}`); if(el) el.setAttribute('class','gv-node '+state); }
+function setEdgeState(svgId,a,b,state){
+  const e = document.getElementById(`${svgId}-e${a}-${b}`) || document.getElementById(`${svgId}-e${b}-${a}`);
+  if(e) e.setAttribute('class','gv-edge '+state);
+}
+function resetGraphVisual(svgId){
+  for(let v=1; v<=V; v++) setNodeState(svgId,v,'default');
+  UNDIRECTED.forEach(([a,b])=> setEdgeState(svgId,a,b,''));
+}
+
+/* ============================================================
+   SECTION 4 — DFS
+============================================================ */
+const DFS_CODE = [
+  'void dfs(int cur) {',
+  '    visited[cur] = true;',
+  '    cout << cur << \' \';',
+  '    for (int next : adj[cur]) {',
+  '        if (!visited[next]) dfs(next);',
+  '    }',
+  '}'
+];
+const COMP_CODE = [
+  'int countComponents() {',
+  '    int cnt = 0;',
+  '    for (int v = 1; v <= V; v++) {',
+  '        if (visited[v]) continue;   // 이미 본 덩어리는 건너뛴다',
+  '        cnt++;                      // 새 덩어리를 하나 발견',
+  '        dfs(v);                     // 그 덩어리를 통째로 칠한다',
+  '    }',
+  '    return cnt;',
+  '}'
+];
+function* dfsGen(){
+  const visited = new Set();
+  const order = [];
+  function* rec(cur, stack){
+    stack.push(cur);
+    visited.add(cur);
+    yield {line:2, v:cur, kind:'enter', stack:[...stack], visited:[...visited], order:[...order],
+           msg:`${cur}번에 진입합니다 — visited[${cur}] = true`};
+    order.push(cur);
+    yield {line:3, v:cur, kind:'print', stack:[...stack], visited:[...visited], order:[...order],
+           msg:`${cur}번을 출력합니다`};
+    for(const next of ADJ[cur]){
+      if(!visited.has(next)){
+        yield {line:5, v:cur, edge:[cur,next], kind:'call', stack:[...stack], visited:[...visited], order:[...order],
+               msg:`${cur}의 이웃 ${next}번은 아직 미방문 → dfs(${next}) 호출`};
+        yield* rec(next, stack);
+      } else {
+        yield {line:5, v:cur, edge:[cur,next], kind:'skip', stack:[...stack], visited:[...visited], order:[...order],
+               msg:`${cur}의 이웃 ${next}번은 이미 방문 → 건너뜁니다 (방문 배열이 없으면 여기서 무한 루프)`};
+      }
+    }
+    stack.pop();
+    yield {line:7, v:cur, kind:'return', stack:[...stack], visited:[...visited], order:[...order],
+           msg:`${cur}번의 이웃을 모두 확인했습니다 — 함수 종료, ${stack.length? stack[stack.length-1]+'번으로 돌아갑니다':'탐색을 마칩니다'}`};
+  }
+  yield* rec(1, []);
+  yield {line:null, kind:'done', stack:[], visited:[...visited], order:[...order],
+         msg:`탐색 완료! 방문 순서: ${order.join(' → ')}`};
+}
+function dfsPanels(ev){
+  const stackEl=document.getElementById('dfsStack');
+  const orderEl=document.getElementById('dfsOrder');
+  if(!ev){ stackEl.innerHTML='<span class="empty-hint">비어 있음</span>'; orderEl.innerHTML='<span class="empty-hint">아직 없음</span>'; return; }
+  stackEl.innerHTML = ev.stack.length ? ev.stack.map(v=>`<div class="box">dfs(${v})</div>`).join('') : '<span class="empty-hint">비어 있음</span>';
+  orderEl.innerHTML = ev.order.length ? ev.order.map(v=>`<span class="chip">${v}</span>`).join('') : '<span class="empty-hint">아직 없음</span>';
+}
+(function setupDFS(){
+  const svgId='dfsGraph';
+  drawGraphBase(svgId);
+  renderCode(document.getElementById('dfsCode'), DFS_CODE, 'dfscode');
+  renderCode(document.getElementById('compCode'), COMP_CODE, 'compcode');
+  let iterator=null, playing=false, timer=null, lastEv=null;
+  const statusEl=document.getElementById('dfsStatus'), speedEl=document.getElementById('dfsSpeed');
+  const playBtn=document.getElementById('dfsPlay'), stepBtn=document.getElementById('dfsStep'), resetBtn=document.getElementById('dfsReset');
+  const codeContainer=document.getElementById('dfsCode');
+
+  function apply(ev){
+    highlightLine('dfscode', ev.line, codeContainer);
+    resetGraphVisual(svgId);
+    ev.visited.forEach(v=> setNodeState(svgId, v, 'printed'));
+    ev.stack.forEach(v=> setNodeState(svgId, v, 'oncall'));
+    if(ev.v) setNodeState(svgId, ev.v, 'current');
+    UNDIRECTED.forEach(([a,b])=>{
+      if(ev.visited.includes(a) && ev.visited.includes(b)) setEdgeState(svgId,a,b,'used');
+    });
+    if(ev.edge) setEdgeState(svgId, ev.edge[0], ev.edge[1], 'active');
+    statusEl.textContent = (ev.kind==='done'?'✓ ':'▶ ') + ev.msg;
+    dfsPanels(ev);
+    lastEv=ev;
+    if(ev.kind==='done'){ playing=false; clearTimeout(timer); playBtn.textContent='▶ 재생'; stepBtn.disabled=true; }
+  }
+  function nextStep(){
+    if(!iterator) iterator = dfsGen();
+    const r = iterator.next();
+    if(r.done){ stepBtn.disabled=true; playing=false; clearTimeout(timer); playBtn.textContent='▶ 재생'; return; }
+    apply(r.value);
+  }
+  function reset(){
+    iterator=null; playing=false; clearTimeout(timer); lastEv=null;
+    resetGraphVisual(svgId);
+    highlightLine('dfscode', null, codeContainer);
+    statusEl.textContent='▶ 재생을 눌러 1번 정점부터 탐색을 시작하세요.';
+    stepBtn.disabled=false; playBtn.textContent='▶ 재생';
+    dfsPanels(null);
+  }
+  function tick(){
+    nextStep();
+    if(playing && !(lastEv && lastEv.kind==='done')) timer=setTimeout(tick, +speedEl.value);
+    else { playing=false; playBtn.textContent='▶ 재생'; }
+  }
+  playBtn.addEventListener('click', ()=>{
+    playing=!playing; playBtn.textContent = playing?'⏸ 일시정지':'▶ 재생';
+    if(playing) tick(); else clearTimeout(timer);
+  });
+  stepBtn.addEventListener('click', ()=>{ clearTimeout(timer); playing=false; playBtn.textContent='▶ 재생'; nextStep(); });
+  resetBtn.addEventListener('click', reset);
+  reset();
+})();
+
+/* ============================================================
+   SECTION 5 — BFS
+============================================================ */
+const BFS_CODE = [
+  'void bfs(int start) {',
+  '    vector<int> dist(V + 1, -1);   // -1 = 아직 발견 안 됨',
+  '    queue<int> q;',
+  '    dist[start] = 0;',
+  '    q.push(start);',
+  '    while (!q.empty()) {',
+  '        int cur = q.front();       // 맨 앞을 읽기만 한다',
+  '        q.pop();                   // 읽은 뒤에 제거한다',
+  '        cout << cur << \' \';',
+  '        for (int next : adj[cur]) {',
+  '            if (dist[next] == -1) {',
+  '                dist[next] = dist[cur] + 1;',
+  '                q.push(next);',
+  '            }',
+  '        }',
+  '    }',
+  '}'
+];
+function* bfsGen(){
+  const dist = {}; for(let v=1; v<=V; v++) dist[v] = -1;
+  const q = [], order = [];
+  const snap = (o)=>Object.assign({queue:[...q], order:[...order], dist:{...dist}}, o);
+  dist[1] = 0;
+  yield snap({line:4, v:1, kind:'init', just:1, msg:'시작 정점 1번의 거리를 0으로 기록합니다'});
+  q.push(1);
+  yield snap({line:5, v:1, kind:'push', msg:'1번을 큐에 넣습니다 — q.push(start)'});
+  while(q.length){
+    yield snap({line:6, kind:'whilecheck', msg:`큐가 비어있지 않으므로 계속합니다 (대기 ${q.length}개)`});
+    const cur = q[0];
+    yield snap({line:7, v:cur, kind:'front', msg:`q.front()로 맨 앞 ${cur}번을 읽어 cur에 담습니다 (아직 큐에 남아 있습니다)`});
+    q.shift();
+    yield snap({line:8, v:cur, kind:'pop', msg:`q.pop()으로 ${cur}번을 큐에서 제거합니다 — pop은 값을 돌려주지 않습니다`});
+    order.push(cur);
+    yield snap({line:9, v:cur, kind:'print', msg:`${cur}번을 출력합니다 (거리 ${dist[cur]})`});
+    for(const next of ADJ[cur]){
+      if(dist[next] === -1){
+        dist[next] = dist[cur] + 1;
+        yield snap({line:12, v:cur, edge:[cur,next], kind:'setdist', just:next,
+                    msg:`${next}번을 처음 발견 → dist[${next}] = dist[${cur}] + 1 = ${dist[next]}`});
+        q.push(next);
+        yield snap({line:13, v:cur, edge:[cur,next], kind:'enq', just:next,
+                    msg:`${next}번을 큐 뒤에 넣습니다 (큐에 넣는 순간 방문 표시가 끝났습니다)`});
+      } else {
+        yield snap({line:11, v:cur, edge:[cur,next], kind:'skip',
+                    msg:`${next}번은 이미 거리 ${dist[next]}로 발견된 정점 → 다시 넣지 않습니다`});
+      }
+    }
+  }
+  yield snap({line:null, kind:'done', msg:`탐색 완료! 방문 순서: ${order.join(' → ')} · 1번에서 가장 먼 정점은 7번(거리 ${dist[7]})입니다`});
+}
+function bfsPanels(ev){
+  const qEl=document.getElementById('bfsQueue'), orderEl=document.getElementById('bfsOrder'), dEl=document.getElementById('bfsDist');
+  if(!ev){
+    qEl.innerHTML='<span class="empty-hint">비어 있음</span>';
+    orderEl.innerHTML='<span class="empty-hint">아직 없음</span>';
+    let cells='';
+    for(let v=1; v<=V; v++) cells += `<div class="dist-cell"><div class="v">${v}</div><div class="d">-1</div></div>`;
+    dEl.innerHTML = cells;
+    return;
+  }
+  qEl.innerHTML = ev.queue.length ? ev.queue.map(v=>`<div class="box">${v}</div>`).join('') : '<span class="empty-hint">비어 있음</span>';
+  orderEl.innerHTML = ev.order.length ? ev.order.map(v=>`<span class="chip">${v}</span>`).join('') : '<span class="empty-hint">아직 없음</span>';
+  let cells='';
+  for(let v=1; v<=V; v++){
+    const d = ev.dist[v];
+    const cls = (ev.just===v) ? 'just' : (d>=0 ? 'known' : '');
+    cells += `<div class="dist-cell ${cls}"><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  }
+  dEl.innerHTML = cells;
+}
+(function setupBFS(){
+  const svgId='bfsGraph';
+  drawGraphBase(svgId);
+  renderCode(document.getElementById('bfsCode'), BFS_CODE, 'bfscode');
+  let iterator=null, playing=false, timer=null, lastEv=null;
+  const statusEl=document.getElementById('bfsStatus'), speedEl=document.getElementById('bfsSpeed');
+  const playBtn=document.getElementById('bfsPlay'), stepBtn=document.getElementById('bfsStep'), resetBtn=document.getElementById('bfsReset');
+  const codeContainer=document.getElementById('bfsCode');
+
+  function apply(ev){
+    highlightLine('bfscode', ev.line, codeContainer);
+    resetGraphVisual(svgId);
+    for(let v=1; v<=V; v++) if(ev.dist[v]>=0) setNodeState(svgId, v, 'seen');
+    ev.order.forEach(v=> setNodeState(svgId, v, 'printed'));
+    if(ev.v) setNodeState(svgId, ev.v, 'current');
+    UNDIRECTED.forEach(([a,b])=>{
+      if(ev.dist[a]>=0 && ev.dist[b]>=0) setEdgeState(svgId,a,b,'used');
+    });
+    if(ev.edge) setEdgeState(svgId, ev.edge[0], ev.edge[1], 'active');
+    statusEl.textContent = (ev.kind==='done'?'✓ ':'▶ ') + ev.msg;
+    bfsPanels(ev);
+    lastEv=ev;
+    if(ev.kind==='done'){ playing=false; clearTimeout(timer); playBtn.textContent='▶ 재생'; stepBtn.disabled=true; }
+  }
+  function nextStep(){
+    if(!iterator) iterator = bfsGen();
+    const r = iterator.next();
+    if(r.done){ stepBtn.disabled=true; playing=false; clearTimeout(timer); playBtn.textContent='▶ 재생'; return; }
+    apply(r.value);
+  }
+  function reset(){
+    iterator=null; playing=false; clearTimeout(timer); lastEv=null;
+    resetGraphVisual(svgId);
+    highlightLine('bfscode', null, codeContainer);
+    statusEl.textContent='▶ 재생을 눌러 1번 정점부터 탐색을 시작하세요.';
+    stepBtn.disabled=false; playBtn.textContent='▶ 재생';
+    bfsPanels(null);
+  }
+  function tick(){
+    nextStep();
+    if(playing && !(lastEv && lastEv.kind==='done')) timer=setTimeout(tick, +speedEl.value);
+    else { playing=false; playBtn.textContent='▶ 재생'; }
+  }
+  playBtn.addEventListener('click', ()=>{
+    playing=!playing; playBtn.textContent = playing?'⏸ 일시정지':'▶ 재생';
+    if(playing) tick(); else clearTimeout(timer);
+  });
+  stepBtn.addEventListener('click', ()=>{ clearTimeout(timer); playing=false; playBtn.textContent='▶ 재생'; nextStep(); });
+  resetBtn.addEventListener('click', reset);
+  reset();
+})();
+
+/* ============================================================
+   SECTION 6 — 퀴즈
+============================================================ */
+const QUIZ = [
+  {q:'Q1. 트리 순회와 달리 그래프 탐색에서 visited 배열이 반드시 필요한 이유는?',
+   opts:['정점 번호를 저장하기 위해','사이클이 있어 같은 정점을 무한히 반복 방문할 수 있어서','간선을 세기 위해'], correct:1,
+   fb:'그래프에는 사이클이 있을 수 있습니다. 이 자료의 예제에도 1→2→5→3→1 고리가 있어, visited가 없으면 끝없이 돌다가 스택 오버플로가 납니다.'},
+  {q:'Q2. 가중치가 없는 그래프에서 1번부터 다른 정점까지의 최단 간선 수를 구하려면?',
+   opts:['DFS','BFS','둘 다 항상 같은 답을 준다'], correct:1,
+   fb:'BFS는 거리 0, 1, 2… 순서로 퍼져 나가므로 처음 도달한 거리가 곧 최단 거리입니다. DFS는 한 길로 깊이 들어가므로 먼 길로 먼저 닿을 수 있습니다.'},
+  {q:'Q3. 정점 100,000개 · 간선 200,000개인 그래프에 알맞은 표현은?',
+   opts:['인접 행렬','인접 리스트'], correct:1,
+   fb:'인접 행렬은 100,000² = 100억 칸이 필요해 메모리에 올릴 수 없습니다. 인접 리스트는 간선 수에 비례한 40만 칸이면 충분합니다.'},
+  {q:'Q4. 무방향 그래프에서 간선 "u v"를 인접 리스트에 넣는 올바른 코드는?',
+   opts:['adj[u].push_back(v);','adj[u].push_back(v); adj[v].push_back(u);','adj[u][v] = 1;'], correct:1,
+   fb:'무방향이므로 양쪽 목록에 모두 넣어야 합니다. 한 줄만 쓰면 u에서 v로만 갈 수 있는 방향 그래프가 되어 탐색 결과가 달라집니다.'},
+  {q:'Q5. BFS에서 방문 표시(dist 기록)를 하기에 올바른 시점은?',
+   opts:['큐에 넣는 순간','큐에서 꺼내는 순간','출력하는 순간'], correct:0,
+   fb:'꺼낼 때 표시하면 같은 정점이 큐에 여러 번 들어가 중복 처리됩니다. 발견해서 큐에 넣는 순간 바로 표시해야 합니다.'},
+  {q:'Q6. C++ std::queue에서 맨 앞 값을 꺼내 사용하는 올바른 방법은?',
+   opts:['int x = q.pop();','int x = q.front(); q.pop();','int x = q.back(); q.pop();'], correct:1,
+   fb:'q.pop()은 반환형이 void라 값을 돌려주지 않습니다. q.front()로 먼저 읽어 담은 뒤 q.pop()으로 제거해야 합니다.'}
+];
+const quizArea = document.getElementById('quizArea');
+quizArea.innerHTML = QUIZ.map((item,qi)=>`
+  <div class="quiz-card">
+    <div class="q">${item.q}</div>
+    <div class="quiz-opts">${item.opts.map((o,oi)=>`<button data-q="${qi}" data-o="${oi}">${o}</button>`).join('')}</div>
+    <div class="quiz-fb" id="fb-${qi}">${item.fb}</div>
+  </div>`).join('');
+quizArea.querySelectorAll('.quiz-opts button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const qi=+btn.dataset.q, oi=+btn.dataset.o, item=QUIZ[qi];
+    btn.parentElement.querySelectorAll('button').forEach((b,i)=>{
+      b.classList.remove('correct','wrong');
+      if(i===item.correct) b.classList.add('correct');
+      else if(i===oi) b.classList.add('wrong');
+    });
+    document.getElementById('fb-'+qi).classList.add('shown');
+  });
+});
+
+})();
+
+</script>
+</body>
+</html>
